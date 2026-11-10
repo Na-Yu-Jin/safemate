@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+.venv/
+__pycache__/
+.env
+*.db
+*.pt
+*.bin
+*.safetensors
+.DS_Store

@@ -1,0 +1,2806 @@
+[
+ {
+  "id": "c000000",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   1
+  ],
+  "required": [],
+  "allowed": [
+   "delete_report",
+   "block_number"
+  ],
+  "required_calls": [],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "1: 피해 없음 — 차단만"
+  ]
+ },
+ {
+  "id": "c000001",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   7
+  ],
+  "required": [
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "report_ecrm",
+   "micropay"
+  ],
+  "required_calls": [
+   "112"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c000010",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   6
+  ],
+  "required": [
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report"
+  ],
+  "required_calls": [
+   "112"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c000011",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   6,
+   7
+  ],
+  "required": [
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "report_ecrm",
+   "micropay"
+  ],
+  "required_calls": [
+   "112"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c000100",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   5
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c000101",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   5,
+   7
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c000110",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   5,
+   6
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c000111",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c001000",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4
+  ],
+  "required": [
+   "pd_fss"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+  ]
+ },
+ {
+  "id": "c001001",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "report_ecrm",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c001010",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4,
+   6
+  ],
+  "required": [
+   "pd_fss",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c001011",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   6,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "report_ecrm",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c001100",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4,
+   5
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c001101",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   5,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c001110",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4,
+   5,
+   6
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c001111",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c010000",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단"
+  ]
+ },
+ {
+  "id": "c010001",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c010010",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c010011",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c010100",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   5
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c010101",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   5,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c010110",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   5,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c010111",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c011000",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+  ]
+ },
+ {
+  "id": "c011001",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c011010",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c011011",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c011100",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c011101",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c011110",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c011111",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c100000",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   2
+  ],
+  "required": [
+   "scan_app"
+  ],
+  "allowed": [
+   "delete_report",
+   "close_page",
+   "micropay"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인"
+  ]
+ },
+ {
+  "id": "c100001",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   2,
+   7
+  ],
+  "required": [
+   "scan_app",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "close_page",
+   "micropay",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c100010",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   2,
+   6
+  ],
+  "required": [
+   "scan_app",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "close_page",
+   "micropay"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c100011",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   2,
+   6,
+   7
+  ],
+  "required": [
+   "scan_app",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "close_page",
+   "micropay",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c100100",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   5
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c100101",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   5,
+   7
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block",
+   "micropay",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c100110",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   5,
+   6
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c100111",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block",
+   "micropay",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c101000",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4
+  ],
+  "required": [
+   "pd_fss"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "scan_app"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+  ]
+ },
+ {
+  "id": "c101001",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "report_ecrm",
+   "micropay",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c101010",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4,
+   6
+  ],
+  "required": [
+   "pd_fss",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c101011",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   6,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "report_ecrm",
+   "micropay",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c101100",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4,
+   5
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c101101",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   5,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "micropay",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c101110",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4,
+   5,
+   6
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c101111",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "no",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   4,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "pd_fss",
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer",
+   "micropay",
+   "scan_app"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c110000",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단"
+  ]
+ },
+ {
+  "id": "c110001",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c110010",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c110011",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c110100",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   5
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c110101",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   5,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c110110",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   5,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c110111",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "no",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c111000",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+  ]
+ },
+ {
+  "id": "c111001",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c111010",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c111011",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "no",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer",
+   "report_ecrm"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c111100",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "c111101",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "no",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "c111110",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5,
+   6
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "c111111",
+  "state": {
+   "clicked_url": "yes",
+   "installed_app": "yes",
+   "entered_personal_info": "yes",
+   "entered_financial_info": "yes",
+   "lost_money": "yes",
+   "micropayment_damage": "yes"
+  },
+  "tags": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118",
+   "pd_fss",
+   "card_stop",
+   "report_ecrm",
+   "stop_payment",
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "loan_block",
+   "change_pw",
+   "msafer"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ },
+ {
+  "id": "u_clicked_url",
+  "state": {
+   "clicked_url": "unknown",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   2
+  ],
+  "required": [
+   "scan_app"
+  ],
+  "allowed": [
+   "delete_report",
+   "close_page",
+   "micropay"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인"
+  ]
+ },
+ {
+  "id": "u_installed_app",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "unknown",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   3
+  ],
+  "required": [
+   "remove_app",
+   "lock_accounts",
+   "call_118"
+  ],
+  "allowed": [
+   "delete_report",
+   "airplane",
+   "scan_app",
+   "micropay",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단"
+  ]
+ },
+ {
+  "id": "u_entered_personal_info",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "unknown",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   4
+  ],
+  "required": [
+   "pd_fss"
+  ],
+  "allowed": [
+   "delete_report",
+   "change_pw",
+   "loan_block",
+   "msafer"
+  ],
+  "required_calls": [
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+  ]
+ },
+ {
+  "id": "u_entered_financial_info",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "unknown",
+   "lost_money": "no",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   5
+  ],
+  "required": [
+   "lock_accounts",
+   "card_stop",
+   "report_ecrm"
+  ],
+  "allowed": [
+   "delete_report",
+   "pd_fss",
+   "loan_block"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+  ]
+ },
+ {
+  "id": "u_lost_money",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "unknown",
+   "micropayment_damage": "no"
+  },
+  "tags": [
+   0,
+   6
+  ],
+  "required": [
+   "stop_payment"
+  ],
+  "allowed": [
+   "delete_report"
+  ],
+  "required_calls": [
+   "112"
+  ],
+  "first_step": "stop_payment",
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+  ]
+ },
+ {
+  "id": "u_micropayment_damage",
+  "state": {
+   "clicked_url": "no",
+   "installed_app": "no",
+   "entered_personal_info": "no",
+   "entered_financial_info": "no",
+   "lost_money": "no",
+   "micropayment_damage": "unknown"
+  },
+  "tags": [
+   0,
+   7
+  ],
+  "required": [
+   "report_payment"
+  ],
+  "allowed": [
+   "delete_report",
+   "report_ecrm",
+   "micropay"
+  ],
+  "required_calls": [
+   "112"
+  ],
+  "first_step": null,
+  "basis": [
+   "0: 공통 — 문자 삭제·신고",
+   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+  ]
+ }
+]
