@@ -1,32 +1,47 @@
-# 협업 규칙
+# SafeMate · ALT팀
 
-설치·실행 방법은 [docs/SETUP.md](docs/SETUP.md) 를 보세요.
+의심 문자를 넣으면 스미싱인지 판정하고, 근거와 피해 상황별 대응 방법을 알려 주는 앱입니다.
+
+- 앱: React Native + Expo → `mobile/`
+- 서버: FastAPI → `server/`
+- 설치·실행 방법: [docs/SETUP.md](docs/SETUP.md)
+- 디자인: [피그마 「SafeMate 앱 데모 화면」](https://www.figma.com/design/EiUrRaSCDDFdLzMsltMiqw)
+
 이 문서는 **GitHub로 같이 작업하는 방법과 팀 규칙**입니다. Git을 처음 써도 1번부터 순서대로 따라 하면 됩니다.
 
 ---
 
-## 브랜치 구조
+## 팀원과 브랜치
+
+| 이름 | 브랜치 | 맡은 부분 |
+| --- | --- | --- |
+| 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·OCR·모델 불러오기 (`server/main.py`, `ocr_engine.py`, `detector.py`) |
+| 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`) |
+| 태경 | `taekyung` | 스미싱 판별 (`/detect`): 학습 노트북, 모델 전처리 (`notebooks/`, `server/model_preprocess.py`) |
+| 수빈 | `subin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`server/data/procedures.json`) |
+| 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`server/eval/ocr_batch.py`) |
+
+> 역할이 바뀌면 이 표를 고쳐 주세요.
 
 ```
-main            ← 데모용. 항상 "켜면 돌아가는" 상태로 유지
- ├─ 팀원1 이름
- ├─ 팀원2 이름
- ├─ 팀원3 이름     ← 각자 자기 이름 브랜치에서만 작업
- ├─ 팀원4 이름
- └─ 팀원5 이름
+main         ← 데모용. 항상 "켜면 돌아가는" 상태로 유지
+ ├─ yujin
+ ├─ yewon
+ ├─ taekyung     ← 각자 자기 브랜치에서만 작업
+ ├─ subin
+ └─ chaerin
 ```
 
-- 브랜치 이름은 **영문 소문자 이름** (예: `gildong`)
-- **흐름:** 내 브랜치에서 작업 → GitHub에 올림(push) → 기능이 돌아가면 Pull Request(PR)로 main에 합침 → 데모는 main으로
+**흐름:** 내 브랜치에서 작업 → GitHub에 올림(push) → 기능이 돌아가면 Pull Request(PR)로 main에 합침 → 데모는 main으로.
 
 ---
 
 ## 1. 처음 한 번만
 
 ### 1-1. GitHub 계정, 초대 수락
-1. https://github.com 에서 가입합니다.
-2. 저장소 관리자에게 **GitHub 아이디**를 알려 줍니다.
-3. 초대 메일이 오면 **Accept invitation**. 메일이 안 보이면 github.com 오른쪽 위 알림(🔔)에서도 수락할 수 있어요. 초대는 7일이 지나면 만료됩니다.
+1. https://github.com 에서 가입합니다 (학교 메일 아니어도 됨).
+2. 유진에게 **GitHub 아이디**를 알려 줍니다.
+3. 초대 메일이 오면 **Accept invitation**. 메일이 안 보이면 github.com 오른쪽 위 알림(🔔)에서도 수락할 수 있어요. 초대는 7일이 지나면 만료되니 그 전에 눌러 주세요.
 
 ### 1-2. Git 설치 (윈도우)
 1. https://git-scm.com/download/win 에서 받아 설치합니다. 대부분 기본값으로 '다음'을 누르면 되고, 두 화면만 바꿔 주세요.
@@ -41,32 +56,32 @@ main            ← 데모용. 항상 "켜면 돌아가는" 상태로 유지
 ### 1-3. Git에 내 정보 알려 주기
 누가 고쳤는지 기록에 남기 위한 설정입니다. 한 번만 하면 됩니다.
 ```powershell
-git config --global user.name "홍길동"                       # 본인 이름
+git config --global user.name "나유진"                    # 본인 이름
 git config --global user.email "github가입이메일@example.com"   # GitHub 가입 이메일
-git config --global pull.rebase false                       # pull 할 때 '합치기' 방식 사용
-git config --global core.quotepath false                    # 한글 파일 이름이 깨져 보이지 않게
+git config --global pull.rebase false                    # pull 할 때 '합치기' 방식 사용 (아래 명령이 그대로 동작하게)
+git config --global core.quotepath false                 # 한글 파일 이름이 깨져 보이지 않게
 ```
 
 ### 1-4. 저장소 내려받기 (clone)
-**짧고 OneDrive 밖인 경로**에 받습니다. (OneDrive 안이면 `node_modules` 동기화 때문에 느려지거나 오류가 나요)
+`C:\dev` 처럼 **짧고 OneDrive 밖인 경로**에 받습니다. (OneDrive 안이면 `node_modules` 동기화 때문에 느려지거나 오류가 나요)
 ```powershell
-cd C:\dev                     # 폴더가 없으면 파일 탐색기에서 먼저 만들기
-git clone https://github.com/<저장소주인ID>/<저장소이름>.git
-cd <저장소이름>
+cd C:\dev                     # 폴더가 없으면 파일 탐색기에서 C 드라이브에 dev 폴더를 먼저 만들기
+git clone https://github.com/Na-Yu-Jin/safemate.git
+cd safemate
 ```
 - 처음에 GitHub 로그인 창이 뜨면 **Sign in with your browser** → 브라우저에서 승인.
-- 그다음 VS Code에서 `파일 → 폴더 열기` 로 받은 폴더를 엽니다.
+- 그다음 VS Code에서 `파일 → 폴더 열기 → C:\dev\safemate`.
 
 ### 1-5. 내 브랜치로 옮기기
-브랜치는 이미 만들어져 있습니다. 내 이름 브랜치로 옮기기만 하면 됩니다.
+브랜치 5개는 이미 만들어져 있습니다. 내 이름 브랜치로 옮기기만 하면 됩니다.
 ```powershell
-git switch 내브랜치이름
+git switch yewon      # ← 본인 브랜치 이름
 git branch            # 별표(*)가 내 브랜치 옆에 있으면 OK
 ```
 `invalid reference` 오류가 나면 `git fetch` 후 다시 해 보세요.
 
 ### 1-6. 실행 환경 준비
-[docs/SETUP.md](docs/SETUP.md) 의 설치 부분(`npm install`, 파이썬 가상환경)을 따라 합니다.
+[docs/SETUP.md](docs/SETUP.md) 의 1~3번(`npm install`, 파이썬 가상환경)을 따라 합니다.
 
 ---
 
@@ -74,7 +89,7 @@ git branch            # 별표(*)가 내 브랜치 옆에 있으면 OK
 
 ```powershell
 # ① 시작 전: 내 브랜치인지 확인 + 다른 사람이 main에 합친 최신 내용 받아오기
-git switch 내브랜치이름
+git switch yewon
 git pull --no-edit origin main
 
 # ② VS Code에서 평소처럼 코드 작업
@@ -84,7 +99,7 @@ git status
 
 # ④ 기록 남기기 (커밋)
 git add .
-git commit -m "feat: 결과 화면에 근거 보기 버튼 추가"
+git commit -m "feat: /explain 에 RAG 검색 연결"
 
 # ⑤ GitHub에 올리기
 git push
@@ -112,7 +127,7 @@ git push
 2. GitHub 저장소 페이지 → **Pull requests** 탭 → **New pull request**
 3. 위쪽을 **base: `main`** ← **compare: `내 브랜치`** 로 맞춥니다.
 4. **Create pull request** → 제목과 내용을 씁니다.
-   - 제목: `[이름] 한 일 요약` (예: `[길동] /explain RAG 연결`)
+   - 제목: `[예원] /explain RAG 연결`
    - 내용 (복사해서 채우기):
      ```
      ## 한 일
@@ -172,8 +187,9 @@ CONFLICT (content): Merge conflict in server/main.py
 
 ### 5-1. 브랜치
 - **main에 직접 push 금지.** main은 PR로만 바뀝니다.
+  (저장소가 비공개면 GitHub 무료 요금제에서는 이 규칙을 설정으로 막을 수 없어서 약속으로 지킵니다. 공개 저장소이거나 [GitHub 학생 혜택](https://education.github.com/pack)의 Pro 계정이면 `Settings → Branches` 에서 main 보호를 켤 수 있어요.)
 - **남의 브랜치에 push 금지.** 고쳐 주고 싶으면 말로 알려 주거나 내 브랜치에서 고쳐 PR.
-- 실험을 따로 하고 싶으면 내 이름을 앞에 붙여 새 브랜치: `git switch -c 내이름-rag-test`
+- 실험을 따로 하고 싶으면 내 이름을 앞에 붙여 새 브랜치: `git switch -c yewon-rag-test`
 
 ### 5-2. 커밋 메시지
 `종류: 무엇을 했는지` — 한국어로 써도 됩니다.
@@ -194,10 +210,10 @@ CONFLICT (content): Merge conflict in server/main.py
 
 | 파일 | 이유 / 대신 |
 | --- | --- |
-| `.env`, API 키 | 남이 보면 도용·요금 청구. 키는 팀원에게 개인 메시지로 전달 |
+| `.env`, API 키 (Google Vision, LLM API 등) | 남이 보면 도용·요금 청구. 키는 팀원에게 개인 메시지로 전달 |
 | `node_modules/`, `.venv/` | 용량만 크고 각자 install로 만들 수 있음 |
 | `server/data/collected.db` | 사용자 문자가 들어 있음 |
-| 모델 가중치 (`.pt`, `.bin`, `.safetensors`, 큰 `.pkl`) | GitHub는 100MB 넘는 파일을 거부함. 구글 드라이브나 Hugging Face에 올리고 **받는 방법을 문서에** 적기 |
+| 모델 가중치 (`.pt`, `.bin`, `.safetensors`, 큰 `.pkl`) | GitHub는 100MB 넘는 파일을 거부함. 구글 드라이브나 Hugging Face에 올리고 **받는 방법을 README에** 적기 |
 | 이름·번호가 그대로 보이는 실제 문자·캡처 | 가린 뒤에만 올리기 |
 | 큰 원본 데이터셋 | 출처와 받는 방법만 적기 |
 
@@ -212,12 +228,15 @@ CONFLICT (content): Merge conflict in server/main.py
 | `server/schemas.py` | `mobile/src/lib/types.ts` | 앱↔서버 데이터 형식 |
 | `server/data/procedures.json` | `mobile/src/lib/mock.ts` (STEPS) | 대응 절차 |
 | `server/privacy.py` | `mobile/src/lib/mask.ts` | 개인정보 가리기 규칙 |
+| `server/model_preprocess.py` | 학습 데이터를 만든 전처리 코드 (`notebooks/`) | 모델 입력 형태 (`[URL]`, `[PHONE]`). 학습 전처리를 바꾸면 서버도 같이 바꾸고 `python eval/check_preprocess.py 데이터.csv` 로 일치율 확인 |
 
-데이터 형식(`schemas.py`)을 바꾸는 PR은 제목에 `[형식 변경]` 을 붙이고 앱 담당자가 확인한 뒤 합칩니다.
+데이터 형식(`schemas.py`)을 바꾸는 PR은 제목에 `[형식 변경]` 을 붙이고 유진이 확인한 뒤 합칩니다.
 
 ### 5-5. 충돌 줄이는 법
 - **내 코드는 내 파일에.** `server/main.py` 의 TODO 자리에는 함수 호출 한 줄만 넣고, 실제 코드는 새 파일에 씁니다.
-  예: 판별 → `server/detector.py`, RAG → `server/rag/`
+  예: RAG → `server/rag/`. 판별은 `server/detector.py`(모델 불러오기)가 이미 있어서, 학습한 모델 폴더만 바꾸면 됩니다 ([SETUP 3-6](docs/SETUP.md)).
+- **판별 담당 3명은 같은 파일을 고치기 쉬우니** `server/model_preprocess.py` 는 한 명(태경)이 맡고, 나머지는 각자 노트북 파일(`notebooks/이름_모델.ipynb`)에서 작업하기.
+- **Colab 노트북을 올릴 때:** `런타임 → 모든 출력 지우기` 후 `.ipynb` 로 내려받아 `notebooks/` 에 넣습니다. 출력에 데이터 문장(FP/FN 목록)과 큰 그림이 들어가서 용량이 커지고 데이터가 그대로 올라가요.
 - 여러 명이 같이 쓰는 파일(`server/main.py`, `server/requirements*.txt`, `mobile/package.json`, `README.md`)은 **고치기 전에 팀 채팅에 한 줄** 남기기.
 - 패키지를 추가했으면 `requirements.txt` 에 넣고 PR 내용에 적어 주세요.
 - 작업 시작 전 `git pull --no-edit origin main` 을 습관처럼. 오래 안 받을수록 충돌이 커집니다.
@@ -233,10 +252,17 @@ CONFLICT (content): Merge conflict in server/main.py
 | __월 __일 | 리허설: main으로 처음부터 끝까지 데모 |
 | __월 __일 | 발표 |
 
-**main으로 데모 실행하기**
+**main으로 데모 실행하기** (터미널 두 개)
 ```powershell
+# 터미널 1: 서버 (모델을 쓸 때는 SETUP 3-6 의 SAFEMATE_MODEL_DIR 먼저)
 git switch main
 git pull
+cd server
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8000
+
+# 터미널 2: 앱
 cd mobile
 npm install
 npx expo start -c
@@ -270,7 +296,7 @@ git push origin demo-final
 
 | 증상 | 해결 |
 | --- | --- |
-| `fatal: not a git repository` | 저장소 폴더 안에서 실행하기 (`cd` 로 이동) |
+| `fatal: not a git repository` | safemate 폴더 안에서 실행하기 (`cd C:\dev\safemate`) |
 | push 할 때 `rejected ... fetch first` | GitHub에 내 컴퓨터에 없는 커밋이 있음 → `git pull` 후 다시 `git push` |
 | 브랜치 바꿀 때 `Please commit your changes or stash them` | 커밋하거나 `git stash` 후 다시 |
 | `Permission denied` / `403` | 초대 수락을 안 했거나 다른 계정으로 로그인됨 → 윈도우 **자격 증명 관리자 → Windows 자격 증명**에서 `git:https://github.com` 삭제 후 다시 push |
