@@ -18,7 +18,7 @@
 | 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·OCR (`server/main.py`, `ocr_engine.py`) |
 | 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`) |
 | 태경 | `taekyung` | 스미싱 판별 (`/detect`) |
-| 수빈 | `subin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`data/procedures.json`) |
+| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`data/procedures.json`) |
 | 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`eval/ocr_batch.py`) |
 
 > 역할이 바뀌면 이 표를 고쳐 주세요.
@@ -28,7 +28,7 @@ main         ← 데모용. 항상 "켜면 돌아가는" 상태로 유지
  ├─ yujin
  ├─ yewon
  ├─ taekyung     ← 각자 자기 브랜치에서만 작업
- ├─ subin
+ ├─ soobin
  └─ chaerin
 ```
 
