@@ -18,7 +18,7 @@
 | 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·OCR·모델 불러오기 (`server/main.py`, `ocr_engine.py`, `detector.py`) |
 | 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`) |
 | 태경 | `taekyung` | 스미싱 판별 (`/detect`): 학습 노트북, 모델 전처리 (`notebooks/`, `server/model_preprocess.py`) |
-| 수빈 | `subin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`server/data/procedures.json`) |
+| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`server/data/procedures.json`) |
 | 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`server/eval/ocr_batch.py`) |
 
 > 역할이 바뀌면 이 표를 고쳐 주세요.
