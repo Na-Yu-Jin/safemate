@@ -1,11 +1,11 @@
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "status": "draft",
   "project": "SafeMate",
   "endpoint": "/respond",
   "locale": "ko-KR",
   "jurisdiction": "KR",
-  "reviewed_on": "2026-11-10",
+  "reviewed_on": "2026-11-13",
   "input": {
     "location": "request_body",
     "shape": "flat",
@@ -56,8 +56,9 @@
         "situation_label": "금전 피해"
       },
       "micropayment_damage": {
-        "label": "휴대전화 소액결제 피해가 발생했나요?",
-        "situation_label": "소액결제 피해"
+        "label": "모르는 휴대폰 소액결제나 카드 결제가 생겼나요?",
+        "situation_label": "소액·카드결제 피해",
+        "note": "결제 종류는 추가로 받지 않습니다. 두 종류의 안내를 조건부로 보여줍니다."
       }
     }
   },
@@ -128,7 +129,9 @@
           "add": [
             "prepare_mobile_billing_evidence",
             "get_police_confirmation",
-            "dispute_mobile_billing"
+            "dispute_mobile_billing",
+            "report_card_fraud",
+            "submit_card_relief"
           ],
           "suppress": [
             "check_mobile_billing"
@@ -167,7 +170,8 @@
       "unknown은 yes와 같은 절차와 연락처를 선택합니다. situation에는 원래 답변의 unknown을 ?로 표시합니다.",
       "no는 해당 필드 전용 절차를 추가하지 않습니다. 다른 필드가 별도로 필요로 하는 예방 확인은 표시할 수 있습니다.",
       "미확인 상태에서도 절차가 표시되므로 설치, 정보 입력, 피해 확인이 필요한 조치는 안내문에 적용 조건을 밝힙니다.",
-      "now와 today는 SafeMate 화면의 표시 우선순위입니다. 서류가 필요하면 긴급 조치 후 확보하는 대로 진행합니다."
+      "now와 today는 SafeMate 화면의 표시 우선순위입니다. 서류가 필요하면 긴급 조치 후 확보하는 대로 진행합니다.",
+      "Q6은 휴대전화 소액결제와 카드결제를 구분하지 않습니다. 두 대응 분기를 함께 표시하며 각 안내의 적용 조건을 사용자에게 보여줍니다."
     ],
     "answer_for_selection": {
       "yes": "yes",
@@ -189,10 +193,11 @@
     "police_112": {
       "organization": "경찰청",
       "number": "112",
-      "purpose": "실제 금전 피해 긴급 신고 및 계좌 지급정지 요청",
+      "purpose": "실제 금융사기 피해 신고. 계좌 피해는 지급정지 요청, 카드정보 피싱 피해는 경찰 신고",
       "source_ids": [
         "fsc_warning",
-        "fsc_financial_exposure"
+        "fsc_financial_exposure",
+        "bc_card_phishing"
       ],
       "label": "112 긴급 신고"
     }
@@ -291,8 +296,8 @@
     "prepare_mobile_billing_evidence": {
       "priority": "now",
       "order": 45,
-      "title": "휴대전화 소액결제를 확인하고 피해 증빙을 확보하세요",
-      "instruction": "가입한 통신사 고객센터에서 소액결제 내역을 확인하세요. 승인하지 않은 결제가 확인되면 통신사에 신고하고 소액결제확인서를 요청하세요. 의심 문자는 화면을 캡처해 보관하세요.",
+      "title": "휴대전화 소액결제라면 통신사에 확인하고 증빙을 확보하세요",
+      "instruction": "휴대전화 요금에 합산되는 소액결제 피해이거나 그 여부가 불확실하면 가입한 통신사 고객센터에서 결제 내역을 확인하세요. 승인하지 않은 결제가 확인되면 신고하고 소액결제확인서를 요청하세요. 의심 문자는 화면을 캡처해 보관하세요. 카드 이용내역에 발생한 부정결제라면 카드사 대응 안내를 따르세요.",
       "agencies": [
         "가입 이동통신사"
       ],
@@ -322,13 +327,14 @@
       "priority": "today",
       "order": 20,
       "title": "피해가 확인되면 경찰서에 신고하고 확인원을 요청하세요",
-      "instruction": "이체·출금 피해 또는 휴대전화 소액결제 피해가 확인되면 피해 내역과 증빙을 가지고 경찰서에 방문해 신고하고 사건사고사실확인원을 요청하세요. 두 피해가 모두 확인되면 각각의 내역을 알리세요.",
+      "instruction": "사기 이체·출금, 휴대전화 소액결제 또는 카드정보 피싱으로 인한 부정결제 피해가 확인되면 경찰에 신고하고 사건사고사실확인원을 요청하세요. 카드 피해는 먼저 112 또는 카드사 공식 고객센터에 연락한 뒤 후속 서류를 확인하세요. 두 종류 이상의 피해가 있으면 각각의 피해 내역을 알리세요.",
       "agencies": [
         "경찰청"
       ],
       "source_ids": [
         "police_ecrm",
-        "kisa_wedding"
+        "kisa_wedding",
+        "bc_card_phishing"
       ],
       "contact_ids": []
     },
@@ -349,8 +355,8 @@
     "dispute_mobile_billing": {
       "priority": "today",
       "order": 30,
-      "title": "소액결제 피해가 확인되면 통신사에 정정을 요청하세요",
-      "instruction": "승인하지 않은 휴대전화 소액결제가 확인되면 사건사고사실확인원과 통신사가 요구하는 서류를 제출하고 통신과금 정정을 요청하세요. 청구 취소나 환불 여부는 통신사 또는 결제사업자에게 확인하세요.",
+      "title": "휴대전화 소액결제 피해라면 통신사에 정정을 요청하세요",
+      "instruction": "휴대전화 요금에 합산되는 승인하지 않은 소액결제가 확인되면 사건사고사실확인원과 통신사가 요구하는 서류를 제출하고 통신과금 정정을 요청하세요. 청구 취소나 환불 여부는 통신사 또는 결제사업자에게 확인하세요. 일반 카드 부정결제는 카드사에 문의하세요.",
       "agencies": [
         "가입 이동통신사",
         "결제사업자"
@@ -399,6 +405,36 @@
       "source_ids": [
         "kisa_password",
         "fsc_call_interception"
+      ],
+      "contact_ids": []
+    },
+    "report_card_fraud": {
+      "priority": "now",
+      "order": 15,
+      "title": "카드 부정결제라면 카드사에 즉시 연락하세요",
+      "instruction": "카드 결제가 의심되면 해당 카드사의 공식 앱이나 고객센터에서 이용내역을 확인하세요. 카드정보 피싱이나 부정사용이 의심되면 카드 정지·재발급과 카드 비밀번호 변경을 신청하세요. 실제 카드정보 피싱 피해가 발생했다면 112에도 신고하세요. 휴대전화 감염이 의심되면 다른 안전한 기기나 전화기를 이용하세요.",
+      "agencies": [
+        "해당 카드사",
+        "경찰청"
+      ],
+      "source_ids": [
+        "bc_card_phishing",
+        "fsc_call_interception"
+      ],
+      "contact_ids": [
+        "police_112"
+      ]
+    },
+    "submit_card_relief": {
+      "priority": "today",
+      "order": 28,
+      "title": "카드 부정결제 피해라면 카드사에 피해보상을 신청하세요",
+      "instruction": "카드정보 피싱 등으로 본인이 사용하지 않은 결제가 확인되면 해당 카드사에 피해를 알리고 배상·보상 신청 절차를 확인하세요. 사건사고사실확인원 등 카드사가 요청하는 서류를 준비해 제출하세요. 필요한 서류와 제출기한, 보상 가능 여부는 카드사에 확인하세요.",
+      "agencies": [
+        "해당 카드사"
+      ],
+      "source_ids": [
+        "bc_card_phishing"
       ],
       "contact_ids": []
     }
@@ -491,6 +527,16 @@
       "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=71555&pageIndex=1&searchCnd=4&searchWrd=%EC%8A%A4%EB%AF%B8%EC%8B%B1",
       "section": "피싱 사이트에 입력한 계정의 비밀번호 변경",
       "origin": "official_web"
+    },
+    "bc_card_phishing": {
+      "organization": "BC카드",
+      "title": "온라인 쇼핑몰 결제창, 진짜인지 한 번 더 확인하세요! (소비자경보 발령)",
+      "original_url": "https://www.bccard.com/app/card/app/FinanceCautionView.do?listgo=1&newsno=310",
+      "section": "소비자 유의사항 및 행동요령, 카드 정지·재발급 및 비밀번호 변경, 경찰 신고와 카드사 배상 신청",
+      "publication_date": "2026-07-07",
+      "origin": "official_web",
+      "checked_on": "2026-11-13",
+      "note": "BC카드 공식 사이트에 게시된 금융감독원 소비자경보입니다. 기관 표시는 실제 게시기관인 BC카드로 둡니다."
     }
   },
   "unconfirmed": [
@@ -510,9 +556,9 @@
       "handling": "지급정지 요청 또는 피해 접수 때 해당 기관에 확인합니다."
     },
     {
-      "topic": "Q6의 카드결제 포함 범위",
+      "topic": "Q6에서 사용자가 겪은 결제의 종류",
       "status": "미확인",
-      "handling": "아키텍처 4-3절의 ‘소액결제 피해가 발생했음 (카드결제)’ 표기는 일반 카드결제를 포함하는지 불명확합니다. Q6 절차는 경찰청 ECRM과 KISA 원문에서 확인된 통신요금 합산 소액결제에 적용합니다. 일반 카드결제 피해에 이 정정 절차를 적용할 근거는 확인되지 않았습니다."
+      "handling": "6개 질문만으로는 휴대전화 소액결제와 카드결제를 구별하지 않습니다. 둘 중 하나 또는 둘 다 해당할 수 있으므로 각각의 조건을 적어 표시합니다."
     }
   ],
   "review": {
@@ -636,7 +682,8 @@
       "본문과 출처 메타데이터 14쌍을 열어 확인했습니다. reviewed_reference는 절차 선택의 직접 근거로 연결하지 않았습니다.",
       "의심·상담용 경찰청 1394는 금융위 자료에서 확인했습니다. 이 초안은 스미싱 상담 118과 실제 금전 피해 긴급 신고 112를 기본 연락처로 구성합니다.",
       "통신 차단 후 다른 전화기 사용은 KISA 통신 차단 지침과 금융위 통화 가로채기 경고를 함께 반영한 표시 문구입니다.",
-      "아키텍처 7-4절의 답 조합별 독립 검수용 정답과 대조하는 평가는 별도 단계입니다."
+      "아키텍처 7-4절의 답 조합별 독립 검수용 정답과 대조하는 평가는 별도 단계입니다.",
+      "v0.3에서 Q6 카드결제 대응 2개를 추가하고 기존 휴대전화 소액결제 안내에 적용 조건을 명시했습니다. 선택된 카드 신고 절차를 통해 Q6 yes/unknown에도 112 버튼을 표시합니다."
     ],
     "team_documents": [
       {
