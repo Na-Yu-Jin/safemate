@@ -8,3 +8,4 @@ __pycache__/
 *.bin
 *.safetensors
 .DS_Store
+!server/rag/chroma_db/**/*.bin
