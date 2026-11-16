@@ -9,6 +9,7 @@ export interface Flow {
   method: InputMethod;
   detect?: DetectResponse;
   explain?: ExplainResponse;
+  explainFailed?: boolean; // 첫 /explain 이 실패·시간 초과 → 판정과 대응 안내는 그대로 보여 준다
   respond?: RespondResponse;
   userStatus?: UserStatus; // 피해 상황 질문 6개의 답
   explainStatus?: ExplainResponse; // 질문 뒤 user_status 를 담아 다시 부른 /explain (단계별 근거)

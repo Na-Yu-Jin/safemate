@@ -44,8 +44,10 @@ def test_respond_all_729_combinations(client):
         assert whens == sorted(whens, key=lambda w: w != "now"), state  # 지금 할 일이 먼저
         assert len({s["id"] for s in r["steps"]}) == len(r["steps"]), state  # 중복 없음
         assert set(r) == {"situation", "steps", "calls"}, state  # 팀 문서 5-5 응답 형식 그대로
+        ids = [x["id"] for x in r["steps"]]
+        assert "stop_interaction" in ids and "kisa_smishing_help" in ids, state  # 공통 절차
         if state["lost_money"] != "no":
-            assert r["steps"][0]["id"] == "stop_payment" and r["calls"][0]["number"] == "112", state
+            assert "report_financial_loss" in ids and r["calls"][0]["number"] == "112", state
         # '모르겠어요'는 '예'와 같은 절차를 받는다
         as_yes = {k: ("yes" if v == "unknown" else v) for k, v in state.items()}
         r2 = client.post("/respond", json=as_yes).json()
@@ -88,12 +90,50 @@ def test_respond_rejects_old_4_question_format(client):
 
 
 def test_procedure_db_is_consistent():
-    import mock_logic
-    for tag, ids in mock_logic.SITUATION_STEPS.items():
-        assert 0 <= tag <= 7
-        for i in ids:
-            assert i in mock_logic.STEPS, (tag, i)
-    assert sorted(mock_logic.PRIORITY) == list(range(8))
+    """수빈님 절차 DB: 선택 규칙이 가리키는 절차·출처·연락처가 모두 있어야 한다"""
+    db = json.loads((HERE.parent / "data" / "response_procedures.json").read_text(encoding="utf-8-sig"))
+    procedures, fields = db["procedures"], db["input"]["required_fields"]
+    sel = db["selection"]
+    ids = set(sel["common"])
+    for f in fields:
+        for v in ("yes", "no"):
+            ids |= set(sel["per_field"][f][v].get("add", [])) | set(sel["per_field"][f][v].get("suppress", []))
+    for rule in sel["additional_rules"]:
+        ids |= set(rule["add"])
+    assert ids <= set(procedures)
+    for p in procedures.values():
+        assert p["priority"] in ("now", "today")
+        assert all(s in db["sources"] for s in p["source_ids"])
+        assert all(c in db["contacts"] for c in p["contact_ids"])
+    # 앱 데모 모드가 쓰는 사본과 같은 파일이어야 한다
+    assert (HERE.parent.parent / "mobile" / "src" / "lib" / "response_procedures.json").read_bytes() == \
+        (HERE.parent / "data" / "response_procedures.json").read_bytes()
+
+
+def test_respond_matches_db_scenarios(client):
+    """수빈님 보고서 3장 예시와 디자인 보드 08 화면"""
+    no = dict.fromkeys(KEYS, "no")
+    a = client.post("/respond", json={**no, "clicked_url": "yes", "installed_app": "yes"}).json()
+    assert [x["id"] for x in a["steps"]] == ["isolate_device", "protect_exposed_finances", "stop_interaction",
+                                             "remove_malicious_app", "check_mobile_billing", "kisa_smishing_help"]
+    assert a["situation"] == ["링크 클릭", "앱 설치"] and [c["number"] for c in a["calls"]] == ["118"]
+    b = client.post("/respond", json={**no, "lost_money": "yes", "micropayment_damage": "yes"}).json()
+    ids = [x["id"] for x in b["steps"]]
+    assert ids.count("get_police_confirmation") == 1 and "check_mobile_billing" not in ids  # 한 번만, suppress
+    assert [c["number"] for c in b["calls"]] == ["112", "118"]
+    c = client.post("/respond", json={**no, "installed_app": "unknown"}).json()
+    assert c["situation"] == ["앱 설치?"]
+    assert client.post("/respond", json=no).json()["situation"] == ["피해 없음"]
+    assert all(" " not in (x["url"] or "") and "스미싱" not in (x["url"] or "") for x in a["steps"])  # 한글 주소는 인코딩
+
+
+@pytest.mark.parametrize("bad", [
+    {k: "no" for k in KEYS if k != "lost_money"},          # 빠진 필드
+    {**dict.fromkeys(KEYS, "no"), "lost_money": None},     # null
+    {**dict.fromkeys(KEYS, "no"), "lost_money": "maybe"},  # 허용 밖 값
+])
+def test_respond_invalid_is_422(client, bad):
+    assert client.post("/respond", json=bad).status_code == 422
 
 
 def test_mask_cases_match():
@@ -137,7 +177,7 @@ def test_ocr_mock(client):
 
 
 def test_ocr_cleanup_rules():
-    import ocr_engine as o
+    from ocr import cleanup as o
     assert o.fix_urls("httpllhanbit-dlvr XyzlkZRX") == "http://hanbit-dlvr.xyz/kZRX"
     assert o.fix_urls("택배가 주소지 불일치") == "택배가 주소지 불일치"
     for noise in ["2:41 5G 87%", "오늘 오후 2.40", "문자 메시지", "10월 3일 (금) 오후 2:40"]:
@@ -145,10 +185,40 @@ def test_ocr_cleanup_rules():
     assert not o.is_noise("[Web발신]")
 
 
+def test_ocr_joins_wrapped_links():
+    """문자 앱은 긴 링크를 줄 끝에서 끊는다 → 도메인이 끊기지 않게 이어 붙인다"""
+    from ocr import cleanup as o
+    assert o.join_url_lines(["주소 변경 부탁드립니다.[ wsd.cjt", "hemaaj.com/8trhvv ]"]) == ["주소 변경 부탁드립니다.[ wsd.cjthemaaj.com/8trhvv ]"]
+    assert o.join_url_lines(["http://hanbit-", "dlvr.xyz/k2Rx"]) == ["http://hanbit-dlvr.xyz/k2Rx"]
+    assert o.join_url_lines(["안내 www.naver.com", "abc 확인"]) == ["안내 www.naver.com", "abc 확인"]  # 끝난 링크 뒤 영단어는 그대로
+    assert o.join_url_lines(["택배 주소를", "확인하세요"]) == ["택배 주소를", "확인하세요"]  # 한글 줄은 그대로
+    assert o.join_url_lines(["내용보기: http://go24.u9zp", ".icu"]) == ["내용보기: http://go24.u9zp.icu"]
+    assert o.join_url_lines(["www.naver.com", "...그리고"]) == ["www.naver.com", "...그리고"]
+
+
+def test_fix_urls_keeps_correct_links():
+    """제대로 읽힌 링크는 건드리지 않는다 (예전엔 'https://lifelong' 의 l, 'http://1004' 의 1 을 지웠다)"""
+    from ocr import cleanup as o
+    for url in ["https://lifelong.inhatc.ac.kr", "http://1004.kr", "https://linkstelegram.com"]:
+        assert o.fix_urls(url) == url
+    assert o.fix_urls("httpllhanbit-dlvr XyzlkZRX") == "http://hanbit-dlvr.xyz/kZRX"
+
+
+def test_ocr_dark_mode_is_inverted():
+    import io
+    from ocr import engine as o
+    from PIL import Image
+    buf = io.BytesIO(); Image.new("RGB", (1000, 400), "black").save(buf, "PNG")
+    arr = o._load_image(buf.getvalue(), o.DEFAULT_OPTS)
+    assert arr.mean() > 200  # 검은 바탕 → 흰 바탕
+    small = io.BytesIO(); Image.new("RGB", (500, 900), "white").save(small, "PNG")
+    assert o._load_image(small.getvalue(), o.DEFAULT_OPTS).shape[1] == 1000  # 좁은 캡처는 2배로
+
+
 def test_ocr_batch_csv(tmp_path):
     import csv
     import sys
-    sys.path.insert(0, str(HERE.parent / "eval"))
+    sys.path.insert(0, str(HERE.parent / "ocr" / "eval"))
     import ocr_batch
     from PIL import Image
     imgs = tmp_path / "imgs"
@@ -164,3 +234,80 @@ def test_ocr_batch_csv(tmp_path):
     assert by["note.txt"]["status"] == "unsupported"
     assert by["a.png"]["status"] == "success" and float(by["a.png"]["cer"]) == 0.0 and by["a.png"]["url_ok"] == "yes"
     assert ocr_batch.cer("abcd", "abce") == 0.25
+
+
+def test_respond_answer_key():
+    """eval/respond_cases.json(공식 자료 기준 정답표)으로 /respond 를 채점 — 하나라도 틀리면 실패"""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+    import build_cases
+    import eval_respond
+    import json
+    saved = json.loads((Path(eval_respond.HERE) / "respond_cases.json").read_text(encoding="utf-8"))
+    assert saved == json.loads(json.dumps(build_cases.build(), ensure_ascii=False)), "build_cases.py 를 고쳤으면 다시 실행해 정답표를 갱신하세요"
+    assert eval_respond.main([]) == 0
+
+
+def test_respond_answer_key_catches_mistakes():
+    """정답표가 실제로 틀린 안내를 잡아내는지 (절차 빠짐 / 112보다 다른 절차 먼저 / 중복 절차)"""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+    import build_cases
+    import eval_respond
+    c = next(x for x in build_cases.build() if x["id"] == "c000011")  # 계좌이체 + 소액결제
+    import mock_logic
+    from schemas import UserStatus
+    from main import respond_steps
+    good = respond_steps(UserStatus(**c["state"])).model_dump()
+    assert eval_respond.check(c, good)["problems"] == {}
+    missing = {**good, "steps": [s for s in good["steps"] if s["id"] != "submit_bank_relief"]}
+    assert "누락" in eval_respond.check(c, missing)["problems"]
+    late = {**good, "steps": good["steps"][1:] + good["steps"][:1]}
+    assert "첫절차" in eval_respond.check(c, late)["problems"]
+    dup = {**good, "steps": good["steps"] + [{"id": "check_mobile_billing", "when": "today"}]}
+    assert "오절차" in eval_respond.check(c, dup)["problems"]
+
+
+def test_ocr_real_capture_issues():
+    """채린님 실제 캡처 20장 검증(11/16)에서 나온 문제"""
+    from ocr import cleanup as o
+    # 점이 공백으로, '/' 가 l 로 읽힌 링크 (.run .it 등 영어 단어와 같은 도메인 끝)
+    assert o.fix_urls("sw runlu") == "sw.run/u"
+    assert o.fix_urls("linkr itl") == "linkr.it/"
+    assert o.fix_urls("vo lalAbCd") == "vo.la/AbCd" and o.fix_urls("https://vo la") == "https://vo.la"
+    assert o.fix_urls("go to school") == "go to school" and o.fix_urls("check it out") == "check it out"
+    # 아이폰 상단 발신자 줄: 끝의 '>', 세 자리 대표번호, iMessage 이메일
+    assert o.sender_from("+82 10-1234-5678 >") == "+82 10-1234-5678"
+    for chevron in [">", "›", ")", "l", "I", "|"]:  # 번호 오른쪽 회색 '>' 를 OCR 이 읽는 여러 모양 (채린님 캡처)
+        assert o.sender_from(f"+7 (705) 908-12-34 {chevron}") == "+7 (705) 908-12-34", chevron
+    assert o.sender_from("114") == "114" and o.sender_from("100") is None
+    assert o.sender_from("someone@icloud.com") == "someone@icloud.com"
+    # 날짜 구분선·'문자 메시지 · SMS' 는 지우고, 본문 속 날짜는 남긴다
+    for noise in ["2026년 11월 3일 (월) 오후 2:41", "2026년 11월 3일", "문자 메시지 • SMS", "2026.11.03", "87"]:
+        assert o.is_noise(noise), noise
+    assert not o.is_noise("2026년 11월 3일까지 납부하세요")
+    # 화면 위쪽 '114' 줄은 지워지지 않고 발신번호로
+    r = o.assemble([(500, 100, 40, "114", .9), (72, 700, 50, "고객님 요금 안내", .9)], 2556, "test")
+    assert r.sender == "114" and r.text == "고객님 요금 안내"
+
+
+def test_ocr_batch_loose_url():
+    import sys
+    sys.path.insert(0, str(HERE.parent / "ocr" / "eval"))
+    import ocr_batch
+    assert ocr_batch.url_ok("sw run/abc", "https://sw.run/abc") == "no"
+    assert ocr_batch.url_loose("sw run/abc", "https://sw.run/abc") == "yes"
+    assert ocr_batch.url_loose("다른 글자", "https://sw.run/abc") == "no"
+
+
+def test_ocr_cropped_capture_keeps_number_line():
+    """말풍선만 잘라 낸 캡처: 첫 줄이 번호뿐이어도 발신번호로 빼지 않고 본문에 남긴다"""
+    from ocr import cleanup as o
+    boxes = [(40, 30, 40, "1588-0000", .9), (40, 90, 40, "위 번호로 연락 주세요", .9)]
+    cropped = o.assemble(boxes, height=300, width=1000, engine="test")
+    assert cropped.sender is None and cropped.text.startswith("1588-0000")
+    full = o.assemble([(500, 300, 40, "1588-0000 >", .9), (72, 900, 50, "위 번호로 연락 주세요", .9)],
+                      height=2556, width=1179, engine="test")
+    assert full.sender == "1588-0000" and full.text == "위 번호로 연락 주세요"

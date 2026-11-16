@@ -1,6 +1,6 @@
-// 08 근거 자세히 보기 — RAG가 찾아온 공식 문서 문단을 원문 그대로 보여 준다
+// 10 근거 자세히 보기 — RAG가 찾아온 공식 문서 문단을 원문 그대로 보여 준다
 import { Redirect, useLocalSearchParams } from "expo-router";
-import { ExternalLink } from "lucide-react-native";
+import { Check, ExternalLink } from "lucide-react-native";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { BackBar, Button, Divider, Note, Screen, t } from "@/components/ui";
 import { useFlow } from "@/lib/store";
@@ -16,8 +16,9 @@ export default function SourceScreen() {
 
   // 이 근거를 쓴 설명 (source_ids 가 없으면 모든 이유에 공통으로 쓰인 것으로 본다)
   const usedBy = ex.reasons.filter((r) => !r.source_ids || (src.id && r.source_ids.includes(src.id)));
-  const meta = [src.published && `${src.published.replace(/-/g, ".")} 발행`, src.score != null && `검색 유사도 ${src.score.toFixed(2)}`]
-    .filter(Boolean).join("  ·  ");
+  // 검색 점수는 RAG 거리 방식(L2)에 따라 뜻이 달라져서 숫자 대신 순위로 보여 준다. 게시일은 오래된 자료를 가려 보려고 보여 준다.
+  const meta = [src.published && `게시 ${src.published.replace(/-/g, ".")}`, `검색 ${Number(i) + 1}순위`, src.id]
+    .filter(Boolean).join(" · ");
 
   return (
     <Screen
@@ -51,7 +52,7 @@ export default function SourceScreen() {
           <View style={{ marginTop: 12, gap: 10 }}>
             {usedBy.map((r) => (
               <View key={r.title} style={s.used}>
-                <View style={s.bullet} />
+                <Check size={18} strokeWidth={2.4} color={C.primary} />
                 <Text style={s.usedText}>{r.title}</Text>
               </View>
             ))}
@@ -66,11 +67,10 @@ export default function SourceScreen() {
 
 const s = StyleSheet.create({
   org: { fontSize: 13, fontWeight: "700", color: C.primary, marginTop: 8 },
-  title: { fontSize: 22, lineHeight: 31, fontWeight: "700", color: C.text, marginTop: 6, letterSpacing: -0.4 },
-  meta: { fontSize: 13, color: C.text3, marginTop: 10 },
+  title: { fontSize: 20, lineHeight: 29, fontWeight: "700", color: C.text, marginTop: 6, letterSpacing: -0.4 },
+  meta: { fontSize: 12, fontWeight: "500", color: C.text2, marginTop: 10 },
   excerpt: { marginTop: 12, borderLeftWidth: 3, borderLeftColor: C.primary, paddingLeft: 14, paddingVertical: 2 },
   excerptText: { fontSize: 15, lineHeight: 25, color: C.text },
   used: { flexDirection: "row", alignItems: "center", gap: 10 },
-  bullet: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.text3 },
-  usedText: { flex: 1, fontSize: 15, color: C.text2 },
+  usedText: { flex: 1, fontSize: 15, fontWeight: "500", color: C.text },
 });

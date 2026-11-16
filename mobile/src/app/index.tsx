@@ -1,12 +1,12 @@
-// 01 문자 입력 / 02 캡처 업로드 · 인식 확인
+// 01 문자 입력 / 02 캡처 업로드 · 인식 확인 / 02-1 일부만 읽혔을 때
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { ClipboardPaste, Image as ImageIcon, ImagePlus, RefreshCw } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Button, Hint, InlineError, LogoBar, Screen, t } from "@/components/ui";
+import { Banner, Button, Hint, LogoBar, Screen, t } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
-import { SAMPLE_SAFE, SAMPLE_SMISHING } from "@/lib/mock";
+import { SAMPLE_SAFE, SAMPLE_SMISHING, SAMPLE_SUSPICIOUS } from "@/lib/mock";
 import { useFlow } from "@/lib/store";
 import { C } from "@/lib/theme";
 
@@ -27,6 +27,7 @@ export default function InputScreen() {
   const [ocrConf, setOcrConf] = useState<number | null>(null); // OCR 신뢰도 (탐지 모델 score 와 다른 값)
   const [reading, setReading] = useState(false);
   const [ocrError, setOcrError] = useState<{ title: string; message: string } | null>(null);
+  const [focused, setFocused] = useState(false);
 
   async function pickImage() {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.8 });
@@ -56,7 +57,7 @@ export default function InputScreen() {
   function submit() {
     update({
       text: value.trim(), sender: tab === "paste" ? sender.trim() : ocrSender.trim(), method: tab === "paste" ? "paste" : "ocr",
-      detect: undefined, explain: undefined, respond: undefined,
+      detect: undefined, explain: undefined, explainFailed: false, respond: undefined,
       recordId: undefined, feedback: undefined, fromHistory: false,
     });
     router.push("/analyzing");
@@ -66,7 +67,14 @@ export default function InputScreen() {
     <Screen
       top={<LogoBar />}
       tabs
-      bottom={<Button label={tab === "paste" ? "분석하기" : "이 내용으로 분석하기"} disabled={!canSubmit} onPress={submit} />}
+      bottom={
+        <>
+          <Button label={tab === "paste" ? "분석하기" : "이 내용으로 분석하기"} disabled={!canSubmit} onPress={submit} />
+          {!canSubmit && !reading && (
+            <Text style={s.helper}>{tab === "paste" ? "문자를 넣으면 눌러져요" : "캡처를 올리면 눌러져요"}</Text>
+          )}
+        </>
+      }
     >
       <Text style={t.h1}>{"받은 문자가\n의심스러우신가요?"}</Text>
       <Text style={t.sub}>붙여넣거나 캡처를 올려주시면 확인해 드려요.</Text>
@@ -77,10 +85,10 @@ export default function InputScreen() {
           return (
             <Pressable key={key} style={s.tab} onPress={() => setTab(key)}>
               <View style={s.tabLabel}>
-                <Icon size={18} color={on ? C.text : C.text3} />
+                <Icon size={18} color={on ? C.primary : C.text3} />
                 <Text style={[s.tabText, on && s.tabTextOn]}>{label}</Text>
               </View>
-              <View style={[s.tabBar, on && { backgroundColor: C.primary }]} />
+              <View style={[s.tabBar, on && { height: 2, marginTop: -1, backgroundColor: C.primary }]} />
             </Pressable>
           );
         })}
@@ -95,13 +103,16 @@ export default function InputScreen() {
           <View style={s.field}>
             <View style={s.labelRow}>
               <Text style={t.label}>문자 내용</Text>
-              {/* 데모용: 누를 때마다 스미싱 예시 ↔ 정상 예시 */}
-              <Pressable hitSlop={8} onPress={() => setText((v) => (v === SAMPLE_SMISHING ? SAMPLE_SAFE : SAMPLE_SMISHING))}>
+              {/* 데모용: 누를 때마다 스미싱 → 주의 필요(애매한 대출 광고) → 정상 예시 */}
+              <Pressable hitSlop={8} onPress={() => setText((v) => (v === SAMPLE_SMISHING ? SAMPLE_SUSPICIOUS : v === SAMPLE_SUSPICIOUS ? SAMPLE_SAFE : SAMPLE_SMISHING))}>
                 <Text style={s.link}>예시 넣기</Text>
               </Pressable>
             </View>
-            <View style={s.area}>
-              <TextInput style={s.areaInput} multiline maxLength={1000} placeholder="받은 문자를 그대로 붙여넣어 주세요." placeholderTextColor={C.text3} value={text} onChangeText={setText} />
+            <View style={[s.area, focused && s.areaFocus]}>
+              <TextInput
+                style={s.areaInput} multiline maxLength={1000} placeholder="받은 문자를 그대로 붙여넣어 주세요." placeholderTextColor={C.text3}
+                value={text} onChangeText={setText} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+              />
               <Text style={s.count}>{text.length} / 1000</Text>
             </View>
           </View>
@@ -127,7 +138,7 @@ export default function InputScreen() {
           {!imageUri && <Hint>캡처 사진은 글자를 읽은 뒤 저장하지 않고 바로 버려요.</Hint>}
           {ocrError && (
             <>
-              <InlineError title={ocrError.title} message={ocrError.message} />
+              <Banner title={ocrError.title} message={ocrError.message} />
               <Button variant="ghost" label="문자를 직접 붙여넣을게요" style={{ marginTop: 8 }} onPress={() => setTab("paste")} />
             </>
           )}
@@ -139,6 +150,9 @@ export default function InputScreen() {
           )}
           {!!ocrText && (
             <>
+              {ocrConf !== null && ocrConf < LOW_OCR_CONFIDENCE && (
+                <Banner tone="warn" title="일부만 읽혔을 수 있어요" message="캡처와 비교해 틀린 글자, 특히 링크 주소를 확인해 주세요." />
+              )}
               <View style={s.field}>
                 <Text style={t.label}>읽어온 문자 <Text style={s.opt}>· 자동 인식</Text></Text>
                 <View style={s.area}>
@@ -151,11 +165,7 @@ export default function InputScreen() {
                   <TextInput style={s.input} value={ocrSender} onChangeText={setOcrSender} />
                 </View>
               )}
-              {ocrConf !== null && ocrConf < LOW_OCR_CONFIDENCE ? (
-                <Hint>일부 글자를 제대로 읽지 못했을 수 있어요. 캡처와 비교해 고치거나, 다시 캡처해서 올려 주세요.</Hint>
-              ) : (
-                <Hint>잘못 읽힌 글자, 특히 링크 주소를 확인해 주세요.</Hint>
-              )}
+              <Hint tone="warn">잘못 읽힌 글자, 특히 링크 주소를 확인해 주세요.</Hint>
             </>
           )}
         </>
@@ -170,13 +180,15 @@ const s = StyleSheet.create({
   tabLabel: { flexDirection: "row", alignItems: "center", gap: 6 },
   tabText: { fontSize: 15, fontWeight: "500", color: C.text3 },
   tabTextOn: { fontWeight: "700", color: C.text },
-  tabBar: { height: 2, alignSelf: "stretch", backgroundColor: C.line },
+  tabBar: { height: 1, alignSelf: "stretch", backgroundColor: C.line },
   field: { marginTop: 20, gap: 8 },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   opt: { fontWeight: "400", color: C.text3 },
   link: { fontSize: 13, fontWeight: "500", color: C.primary },
   input: { height: 52, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 16, fontSize: 16, color: C.text },
-  area: { borderWidth: 1.5, borderColor: C.primary, borderRadius: 12, padding: 16 },
+  area: { borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 16 },
+  areaFocus: { borderColor: C.primary, borderWidth: 1.5, padding: 15.5 },
+  helper: { textAlign: "center", fontSize: 12, fontWeight: "500", color: C.text3, marginTop: 6 },
   areaInput: { minHeight: 130, fontSize: 16, lineHeight: 25, color: C.text, textAlignVertical: "top", padding: 0 },
   count: { alignSelf: "flex-end", fontSize: 12, color: C.text3, marginTop: 6 },
   upload: { marginTop: 24, height: 164, borderWidth: 1.5, borderStyle: "dashed", borderColor: C.line, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 8 },

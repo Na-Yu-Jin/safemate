@@ -1,0 +1,5 @@
+# 탐지 모델(M4b KLUE-RoBERTa, 저장소 model/best_model_seed42)을 서버에서 돌릴 때만 설치
+# 버전은 태경님 학습 환경(저장소 루트 requirements.txt)과 같게 맞춘다.
+# CPU만 있는 노트북이면 torch 는 https://pytorch.org 의 CPU 설치 명령으로 먼저 깔면 가볍다.
+torch==2.14.1
+transformers==5.23.0

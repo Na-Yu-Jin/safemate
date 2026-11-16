@@ -26,21 +26,22 @@ export class ApiError extends Error {
   }
 }
 
-export function errorText(e: unknown): { title: string; message: string } {
-  const kind = e instanceof ApiError ? e.kind : "network";
-  switch (kind) {
-    case "timeout":
-      return { title: "응답이 너무 늦어요", message: "잠시 후 다시 시도해 주세요." };
-    case "server":
-      return { title: "서버에서 문제가 생겼어요", message: (e as ApiError).message || "잠시 후 다시 시도해 주세요." };
-    case "empty":
-      return { title: "글자를 찾지 못했어요", message: "문자 내용이 잘 보이게 캡처해서 다시 올려 주세요." };
-    default:
-      return {
-        title: "서버에 연결하지 못했어요",
-        message: USE_SERVER ? `노트북 서버(${API_URL})가 켜져 있고 같은 와이파이인지 확인해 주세요.` : "인터넷 연결을 확인해 주세요.",
-      };
+/** 오류 → 화면 문구와 아이콘 종류 (11 오류 · 다시 시도) */
+export function errorText(e: unknown): { title: string; message: string; kind: "network" | "timeout" | "empty" | "image" | "server" | "invalid" } {
+  const err = e instanceof ApiError ? e : null;
+  if (err?.kind === "timeout") return { kind: "timeout", title: "응답이 너무 늦어요", message: "잠시 후 다시 시도해 주세요." };
+  if (err?.kind === "empty") return { kind: "empty", title: "글자를 찾지 못했어요", message: "문자 내용이 잘 보이게 캡처해서 다시 올리거나, 직접 붙여넣어 주세요." };
+  if (err?.kind === "server") {
+    if (err.status === 400) return { kind: "image", title: "이미지 파일만 올릴 수 있어요", message: "사진 앨범의 캡처 이미지를 골라 주세요." };
+    if (err.status === 413) return { kind: "image", title: "10MB 이하 사진만 올릴 수 있어요", message: "문자 부분만 잘라서 다시 올려 주세요." };
+    if (err.status === 422) return { kind: "invalid", title: "요청을 처리하지 못했어요", message: "다시 시도해 주세요." };
+    return { kind: "server", title: "서버에서 문제가 생겼어요", message: err.message || "잠시 후 다시 시도해 주세요." };
   }
+  return {
+    kind: "network",
+    title: "서버에 연결하지 못했어요",
+    message: USE_SERVER ? `노트북 서버(${API_URL})가 켜져 있고\n같은 와이파이인지 확인해 주세요.` : "인터넷 연결을 확인해 주세요.",
+  };
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -69,6 +70,11 @@ const post = <T,>(path: string, body: unknown, timeoutMs = 20000) =>
   request<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, timeoutMs);
 
 export const api = {
+  /** 앱 정보 화면의 판정 모델 이름 (서버 모드일 때만) */
+  async health(): Promise<{ ok: boolean; detector?: string; ocr_engine?: string } | null> {
+    if (!USE_SERVER) return null;
+    return request("/health", { method: "GET" }, 5000);
+  },
   async detect(text: string, sender?: string): Promise<DetectResponse> {
     if (USE_SERVER) return post("/detect", { text, sender }, 15000);
     await wait(700);
