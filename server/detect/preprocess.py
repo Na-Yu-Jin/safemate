@@ -7,7 +7,7 @@ privacy.py 와는 목적이 다르다. 둘을 섞지 말 것.
 ⚠ 학습 노트북(M4b·M5·M6·M7·힌트 제거 실험)은 kor_smishing_model_ready.csv 의 text 열을 '그대로' 쓴다.
   raw → text 로 바꾼 마스킹 함수 원본은 노트북에 없어서, 아래 규칙은 노트북에서 확인된 토큰
   ([URL], [PHONE])에 맞춘 추정이다. 데이터를 받으면 반드시 아래로 일치율을 확인하고 규칙을 고친다.
-      python eval/check_preprocess.py kor_smishing_model_ready.csv
+      python detect/eval/check_preprocess.py kor_smishing_model_ready.csv
   원본 마스킹 함수를 받으면 이 파일의 preprocess_for_model 안을 그 코드로 통째로 바꾸면 된다.
 """
 import re

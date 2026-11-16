@@ -1,5 +1,5 @@
-from model_preprocess import preprocess_for_model as pp
-import detector
+from detect.preprocess import preprocess_for_model as pp
+from detect import detector
 
 
 def test_url_variants():
@@ -42,7 +42,7 @@ def test_choose_hold_band_3_percent(tmp_path):
     import json
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).parent.parent / "eval"))
+    sys.path.insert(0, str(Path(__file__).parent.parent / "detect" / "eval"))
     import choose_hold_band as c
     probs = [i / 199 for i in range(200)]  # valid 200건 → 3% = 6건
     f = tmp_path / "pred.csv"
@@ -65,7 +65,7 @@ def test_mock_when_no_model():
 
 def test_repo_model_lfs_pointer_falls_back(tmp_path, monkeypatch):
     """git lfs 없이 받으면 model.safetensors 가 작은 안내 파일 → mock 규칙으로 돌고 이유를 알려 준다"""
-    import detector
+    from detect import detector
     folder = tmp_path / "model" / "best_model_seed42"
     folder.mkdir(parents=True)
     (folder / "model.safetensors").write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 442502744\n")

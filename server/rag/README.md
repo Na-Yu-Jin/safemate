@@ -18,11 +18,11 @@
 
 ## 설치
 
-RAG 전용 패키지는 `server/requirements-rag.txt` 에 있습니다 (`requirements-ocr.txt` 와 같은 방식).
+RAG 전용 패키지는 `server/requirements/rag.txt` 에 있습니다 (`requirements/ocr.txt` 와 같은 방식).
 
 ```bash
 cd server
-pip install -r requirements.txt -r requirements-rag.txt
+pip install -r requirements/base.txt -r requirements/rag.txt
 ```
 
 처음 실행할 때 임베딩 모델 `BAAI/bge-m3`(약 2.3GB)를 Hugging Face에서 자동으로 받습니다. 모델 파일은 깃에 올리지 않습니다.

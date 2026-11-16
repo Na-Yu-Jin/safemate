@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(os.environ.get("SAFEMATE_DB", Path(__file__).parent / "data" / "collected.db"))
+DB_PATH = Path(os.environ.get("SAFEMATE_DB", Path(__file__).resolve().parent.parent / "data" / "collected.db"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS submissions (

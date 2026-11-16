@@ -2,9 +2,12 @@
 
 ## 업로드할 파일
 
-- `server/responder.py`
-- `server/data/response_procedures.json` (v0.3.0)
-- 이 문서 `server/README-response.md`
+- `server/respond/responder.py`
+- `server/respond/data/response_procedures.json` (v0.3.0)
+- 이 문서 `server/respond/README.md`
+
+> 11/16 폴더 정리: 대응 절차 관련 파일을 `server/respond/` 한곳에 모았습니다. 코드 내용은 그대로이고, 위치만 옮겼습니다.
+> `main.py` 연결은 끝났습니다 (`from respond import responder`). 평가 도구는 `respond/eval/` (정답표·채점).
 
 DB에는 대응 절차 16개와 출처 11개가 들어 있습니다. 기존 v0.2에서 카드정보 피싱에 따른 부정결제 대응 2개를 추가했습니다.
 
@@ -15,7 +18,7 @@ DB에는 대응 절차 16개와 출처 11개가 들어 있습니다. 기존 v0.2
 상단에 추가합니다.
 
 ```python
-import responder
+from respond import responder
 ```
 
 기존 /respond의 반환 줄을 바꿉니다.
@@ -26,7 +29,7 @@ def respond(state: DamageState):
     return responder.respond(state)
 ```
 
-상단 설명의 DB 경로도 `data/response_procedures.json`으로 바꿉니다. JSON 수정 뒤에는 서버를 다시 시작합니다.
+상단 설명의 DB 경로도 `respond/data/response_procedures.json`으로 바꿉니다. JSON 수정 뒤에는 서버를 다시 시작합니다.
 
 ## 여섯 답변 처리
 

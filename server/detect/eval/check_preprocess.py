@@ -1,6 +1,6 @@
 """서버 전처리가 학습 데이터와 같은지 확인
 
-    python eval/check_preprocess.py kor_smishing_model_ready.csv [--show 20]
+    python detect/eval/check_preprocess.py kor_smishing_model_ready.csv [--show 20]
 
 CSV 의 raw 열에 preprocess_for_model 을 적용한 결과가 text 열과 글자 하나까지 같은지 센다.
 다른 문장은 원인을 [URL]·[PHONE] 개수 차이 / 그 밖의 차이로 나눠 보여 준다.
@@ -13,8 +13,8 @@ import os
 import sys
 from collections import Counter
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from model_preprocess import preprocess_for_model  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # server 폴더
+from detect.preprocess import preprocess_for_model  # noqa: E402
 
 
 def cause(mine: str, gold: str) -> str:

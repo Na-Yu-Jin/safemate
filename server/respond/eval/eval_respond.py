@@ -1,10 +1,10 @@
 """대응 안내(/respond) 평가: 작업성공률 · 오절차비율 · 필수절차 누락률.
 
 사용법 (server 폴더에서)
-  python eval/build_cases.py                           # 정답표 respond_cases.json 다시 만들기 (RULES 를 고쳤을 때만)
-  python eval/eval_respond.py                          # 지금 코드(수빈님 DB)의 /respond 평가
-  python eval/eval_respond.py -v                       # 케이스별 결과까지
-  python eval/eval_respond.py --url http://127.0.0.1:8000   # 켜 둔 서버의 /respond 평가 (LLM Response Agent 붙인 뒤 비교)
+  python respond/eval/build_cases.py                           # 정답표 respond_cases.json 다시 만들기 (RULES 를 고쳤을 때만)
+  python respond/eval/eval_respond.py                          # 지금 코드(수빈님 DB)의 /respond 평가
+  python respond/eval/eval_respond.py -v                       # 케이스별 결과까지
+  python respond/eval/eval_respond.py --url http://127.0.0.1:8000   # 켜 둔 서버의 /respond 평가 (LLM Response Agent 붙인 뒤 비교)
 
 지표
   작업성공률  = 아래 검사를 모두 통과한 케이스 비율
@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent.parent))  # server 폴더
 
 
 def call_local(state):

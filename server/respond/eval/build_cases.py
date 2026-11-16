@@ -1,7 +1,7 @@
 """대응 안내 평가용 정답표(respond_cases.json)를 만든다.
 
 왜 따로 만드나
-  /respond 는 수빈님 절차 DB(data/response_procedures.json)의 selection 규칙으로 절차를 고른다.
+  /respond 는 수빈님 절차 DB(respond/data/response_procedures.json)의 selection 규칙으로 절차를 고른다.
   이 정답표는 그 selection 규칙을 import 하지 않고, 공식 자료가 '이런 상황이면 이걸 하라'고 한 내용을
   질문별로 사람이 옮겨 적은 것이다. 그래서 DB 규칙을 바꾸거나, 나중에 LLM Response Agent 로 바꿔도
   같은 잣대로 잴 수 있다. (11/12 결정: 정답표 작성자와 절차 DB 작성자를 분리 → 작성 유진, DB 수빈)
@@ -16,7 +16,7 @@
 케이스 (절차 DB v0.3 기준): 예/아니요 64가지 + 질문 하나만 '모르겠어요' 6가지 + 전부 '모르겠어요' 1가지 = 71개.
 절차 id 는 DB 의 procedures 이름만 빌려 쓴다 (id 가 바뀌면 여기 RULES 도 고친다).
 
-    python eval/build_cases.py      (server 폴더에서) → eval/respond_cases.json
+    python respond/eval/build_cases.py      (server 폴더에서) → respond/eval/respond_cases.json
 """
 import itertools
 import json

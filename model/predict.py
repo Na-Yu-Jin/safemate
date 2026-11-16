@@ -3,7 +3,7 @@ import sys
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-MODEL_DIR = Path(__file__).parent / "model" / "best_model_seed42"
+MODEL_DIR = Path(__file__).parent / "best_model_seed42"  # model/ 폴더 안으로 옮김 (11/16)
 MAX_LEN = 256      # 학습 때와 동일
 THRESHOLD = 0.5    # 학습 때와 동일
 
@@ -39,8 +39,8 @@ class SmishingDetector:
 
 
 if __name__ == "__main__":
-    # 사용법: python predict.py            → 샘플 2건 테스트
-    #        python predict.py "문자 내용"  → 입력한 문자 판정
+    # 사용법: python model/predict.py            → 샘플 2건 테스트 (저장소 맨 위에서)
+    #        python model/predict.py "문자 내용"  → 입력한 문자 판정
     det = SmishingDetector()
     texts = sys.argv[1:] or [
         "[국외발신] 택배 배송 실패. 주소 확인 필요: [URL]",

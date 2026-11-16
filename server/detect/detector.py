@@ -6,7 +6,7 @@
   둘 다 없거나, 모델 파일이 LFS 안내 파일뿐이거나(git lfs pull 필요), torch·transformers 가 없으면
   mock_logic 의 규칙으로 판정하고 서버 시작 로그에 이유를 남긴다 (앱은 차이를 몰라도 된다).
 
-    pip install -r requirements-model.txt
+    pip install -r requirements/model.txt
     git lfs pull        (모델 파일이 135바이트짜리 안내 파일이면)
 
 추론 설정은 학습 노트북과 같게 맞췄다: max_length 256, truncation, return_token_type_ids=False,
@@ -16,13 +16,14 @@ import logging
 import os
 import threading
 
-import mock_logic
-from model_preprocess import preprocess_for_model
+from common import mock_logic
+from detect.preprocess import preprocess_for_model
 from schemas import DetectResponse
 
 log = logging.getLogger("safemate.detector")
 
-REPO_MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "model", "best_model_seed42")
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # server/detect/ → 저장소 맨 위
+REPO_MODEL_DIR = os.path.join(_REPO_ROOT, "model", "best_model_seed42")
 REPO_MODEL_NAME = "m4b-klue-roberta-s42"
 ENV_MODEL_DIR = os.environ.get("SAFEMATE_MODEL_DIR", "").strip()
 MODEL_NAME = os.environ.get("SAFEMATE_MODEL_NAME", "").strip()  # 응답의 model 칸. 비우면 아래 규칙
@@ -52,10 +53,10 @@ SMISHING_THR = 0.5  # 평가·보고용 임계값 (F1 등). 서비스 판정은 
 # ---- 보류(suspicious, 앱의 '주의 필요') 구간: 팀 결정 = 보류 비율 3% ----
 # 점수 p 가  p > hi → smishing,  lo ≤ p ≤ hi → suspicious(보류),  p < lo → safe
 # lo·hi 는 valid 예측에서 0.5 에 가장 가까운(모델이 가장 덜 확신한) 3% 를 덮는 범위로 정한다 (test 는 보지 않는다).
-#   python eval/choose_hold_band.py predictions_seed42.csv      → data/hold_band.json 생성 (작은 파일이라 GitHub에 올려 팀이 같이 쓴다)
-# 우선순위: 환경변수 SAFEMATE_HOLD_LO·SAFEMATE_HOLD_HI  >  data/hold_band.json  >  (없으면) 보류 없음 + 경고
+#   python detect/eval/choose_hold_band.py predictions_seed42.csv      → detect/hold_band.json 생성 (작은 파일이라 GitHub에 올려 팀이 같이 쓴다)
+# 우선순위: 환경변수 SAFEMATE_HOLD_LO·SAFEMATE_HOLD_HI  >  detect/hold_band.json  >  (없으면) 보류 없음 + 경고
 HOLD_RATE = 0.03
-HOLD_BAND_FILE = os.environ.get("SAFEMATE_HOLD_BAND", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "hold_band.json"))
+HOLD_BAND_FILE = os.environ.get("SAFEMATE_HOLD_BAND", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hold_band.json"))
 
 
 def _load_band() -> tuple[float, float] | None:
@@ -105,7 +106,7 @@ def load() -> None:
     except ImportError:
         if ENV_MODEL_DIR:
             raise
-        log.warning("torch·transformers 가 없어 mock 규칙으로 판정합니다. pip install -r requirements-model.txt")
+        log.warning("torch·transformers 가 없어 mock 규칙으로 판정합니다. pip install -r requirements/model.txt")
         MODEL_DIR = ""
         return
 
@@ -119,7 +120,7 @@ def load() -> None:
         _model.to(_device)
         log.info("탐지 모델: %s (%s)", MODEL_DIR, _device)
         if HOLD_BAND is None:
-            log.warning("보류 구간(lo, hi)이 없어 '주의 필요' 판정이 나오지 않습니다. eval/choose_hold_band.py 로 data/hold_band.json 을 만드세요.")
+            log.warning("보류 구간(lo, hi)이 없어 '주의 필요' 판정이 나오지 않습니다. detect/eval/choose_hold_band.py 로 detect/hold_band.json 을 만드세요.")
         else:
             log.info("보류 구간: %.4f ≤ p ≤ %.4f (valid %.0f%%)", HOLD_BAND[0], HOLD_BAND[1], HOLD_RATE * 100)
 
