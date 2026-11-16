@@ -3,9 +3,9 @@
 실행:  uvicorn main:app --reload --host 0.0.0.0 --port 8000
 문서:  http://127.0.0.1:8000/docs  (각 API를 브라우저에서 바로 시험해 볼 수 있다)
 
-- /detect 는 detector.py — 저장소 model/best_model_seed42 (태경, M4b) 또는 SAFEMATE_MODEL_DIR. 모델을 못 쓰면 mock 규칙.
+- /detect 는 detect/detector.py — 저장소 model/best_model_seed42 (태경, M4b) 또는 SAFEMATE_MODEL_DIR. 모델을 못 쓰면 mock 규칙.
 - /explain 은 rag/ (예원, 공식 자료 검색 + Gemini). rag 패키지·GOOGLE_API_KEY 가 없으면 mock_logic 의 예시 설명.
-- /respond 는 responder.py (수빈) — 공식 절차 DB(data/response_procedures.json)의 선택 규칙을 쓴다.
+- /respond 는 respond/responder.py (수빈) — 공식 절차 DB(respond/data/response_procedures.json)의 선택 규칙을 쓴다.
 - /ocr 은 ocr/ 폴더 (기본 EasyOCR). 이미지는 저장하지 않는다.
 - /collect 는 사용자가 '서비스 개선 참여'를 켠 경우에만 앱이 부른다. 개인정보를 가린 문자만 저장한다.
 - /admin/* 은 SAFEMATE_ADMIN_TOKEN 환경변수를 정해야 열린다 (모델 담당자용 데이터 내려받기).
@@ -22,12 +22,12 @@ from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-import db
-import detector
-import mock_logic
-import responder  # /respond (수빈)
-import ocr as ocr_lib  # ocr/ 폴더 (아래 /ocr 엔드포인트 함수 이름과 겹치지 않게)
-from privacy import mask_text
+# 기능별 폴더 — 각 담당자의 코드. main.py 는 부르기만 한다.
+import ocr as ocr_lib            # ocr/      캡처 → 글자 (유진). 아래 /ocr 엔드포인트 함수 이름과 겹치지 않게 ocr_lib
+from detect import detector      # detect/   스미싱 판정 (태경 모델)
+from respond import responder    # respond/  대응 절차 (수빈)
+from common import db, mock_logic
+from common.privacy import mask_text
 from schemas import (
     CollectRequest, CollectResponse, DamageState, DetectRequest, DetectResponse, ExplainRequest, ExplainResponse,
     FeedbackRequest, OcrResponse, RespondResponse,
@@ -97,7 +97,7 @@ def health():
 
 @app.post("/detect", response_model=DetectResponse)
 def detect(req: DetectRequest):
-    # 탐지 모델: SAFEMATE_MODEL_DIR 을 정하면 학습한 모델, 아니면 mock 규칙 (detector.py)
+    # 탐지 모델: SAFEMATE_MODEL_DIR 을 정하면 학습한 모델, 아니면 mock 규칙 (detect/detector.py)
     #   모델 입력은 model_preprocess.preprocess_for_model 로 학습 데이터와 같은 형태([URL], [PHONE])로 바꾼다.
     return detector.detect(req.text, req.sender or "")
 
@@ -125,7 +125,7 @@ def _app_url(u: str | None) -> str | None:
 
 
 def respond_steps(state: DamageState) -> RespondResponse:
-    """수빈님 responder.py 결과 + 원문 링크 인코딩. eval/eval_respond.py 와 테스트도 이 함수를 쓴다."""
+    """수빈님 responder.py 결과 + 원문 링크 인코딩. respond/eval/eval_respond.py 와 테스트도 이 함수를 쓴다."""
     res = responder.respond(state)
     for step in res.steps:
         step.url = _app_url(step.url)

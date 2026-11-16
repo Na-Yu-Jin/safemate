@@ -1,14 +1,14 @@
 """보류(suspicious) 구간 lo·hi 를 valid 예측에서 정한다 — 팀 결정: 보류 비율 3%
 
-    python eval/choose_hold_band.py predictions_seed42.csv            (server 폴더에서)
-    python eval/choose_hold_band.py predictions_seed42.csv --rate 0.03 --out data/hold_band.json
+    python detect/eval/choose_hold_band.py predictions_seed42.csv            (server 폴더에서)
+    python detect/eval/choose_hold_band.py predictions_seed42.csv --rate 0.03 --out detect/hold_band.json
 
 입력: 학습 노트북이 저장한 predictions_seed42.csv (열: text, label, group_id, split, prob)
 규칙 (모델 보고서 8장: '구간은 valid 에서 정하고 test 는 결정 후 한 번만 적용'):
   1) split == valid 인 행만 쓴다.
   2) |prob - 0.5| 가 작은 순(모델이 가장 덜 확신한 순)으로 round(N × rate) 건을 고른다.
   3) 고른 행의 prob 최솟값 = lo, 최댓값 = hi.  서비스 판정은 p > hi 스미싱, lo ≤ p ≤ hi 보류, p < lo 정상.
-출력: data/hold_band.json — 서버(detector.py)가 시작할 때 읽는다. test 결과는 참고로만 같이 적는다.
+출력: detect/hold_band.json — 서버(detector.py)가 시작할 때 읽는다. test 결과는 참고로만 같이 적는다.
 """
 import argparse
 import csv
@@ -41,7 +41,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("predictions", type=Path)
     ap.add_argument("--rate", type=float, default=0.03)
-    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "data" / "hold_band.json")
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "hold_band.json")
     args = ap.parse_args(argv)
 
     with args.predictions.open(encoding="utf-8-sig", newline="") as f:

@@ -12,7 +12,7 @@ server/ocr/
    └─ make_synthetic_caps.py 데이터셋 문자를 캡처처럼 그린 평가용 이미지 + 정답 CSV 만들기
 ```
 
-설치는 `server` 폴더의 `requirements-ocr.txt` 를 씁니다 (`pip install -r requirements-ocr.txt`).
+설치는 `server/requirements/ocr.txt` 를 씁니다 (server 폴더에서 `pip install -r requirements/ocr.txt`).
 
 ## 서버에서 쓰는 법
 ```python
@@ -46,7 +46,7 @@ OCR 정확도도 **"화면 전체를 넣고 정리까지 한 결과 vs 말풍선
 
 ## 정확도 재는 법 (server 폴더에서)
 ```powershell
-pip install -r requirements-ocr.txt
+pip install -r requirements/ocr.txt
 # 1) 평가용 캡처가 없으면 데이터셋 test 문자로 90장 만들기 (스미싱 15 + 정상 15, 각각 밝은 화면·다크 모드·저화질)
 python ocr/eval/make_synthetic_caps.py 데이터셋경로\ready.csv caps --font C:/Windows/Fonts/malgun.ttf
 # 2) 예전 처리(baseline) vs 지금 처리(full)

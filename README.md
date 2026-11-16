@@ -15,10 +15,10 @@
 
 | 이름 | 브랜치 | 맡은 부분 |
 | --- | --- | --- |
-| 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·연결·OCR·모델 불러오기 (`server/main.py`, `server/ocr/`, `server/detector.py`) |
+| 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·연결·OCR·모델 불러오기 (`server/main.py`, `server/ocr/`, `server/common/`, `server/detect/detector.py`) |
 | 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`, `server/rag/`) |
-| 태경 | `taekyung` | 스미싱 판별 (`/detect`): 학습 모델 (`model/best_model_seed42/`, `predict.py`), 모델 전처리 (`server/model_preprocess.py`) |
-| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 DB·선택 (`server/data/response_procedures.json`, `server/responder.py`) |
+| 태경 | `taekyung` | 스미싱 판별 (`/detect`): 학습 모델 (`model/`), 모델 전처리 (`server/detect/preprocess.py`) |
+| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 DB·선택 (`server/respond/`) |
 | 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`server/ocr/eval/ocr_batch.py`) |
 
 > 역할이 바뀌면 이 표를 고쳐 주세요.
@@ -108,7 +108,7 @@ git push
 - **커밋은 작게, 자주.** 기능 하나·버그 하나 고칠 때마다 한 번.
 - **push는 하루 작업 끝나기 전 꼭 한 번.** 노트북이 고장 나도 GitHub에 남아 있어요.
 - ③ 목록에 `.env`, `node_modules`, `.venv`, `.db`, 모델 파일이 보이면 **add 하지 말고** 팀 채팅에 물어보세요. (5-3 참고)
-- ①에서 받아온 내용 중 `mobile/package.json` 이 바뀌었으면 `npm install`, `server/requirements*.txt` 가 바뀌었으면 `pip install -r requirements.txt` 를 다시 해 주세요.
+- ①에서 받아온 내용 중 `mobile/package.json` 이 바뀌었으면 `npm install`, `server/requirements/` 가 바뀌었으면 server 폴더에서 `pip install -r requirements/all.txt` 를 다시 해 주세요.
 - 명령어 대신 VS Code 왼쪽 **소스 제어** 아이콘(가지 모양)에서 메시지 쓰고 ✓커밋 → **변경 내용 동기화** 버튼을 눌러도 ③~⑤와 같습니다.
 - `LF will be replaced by CRLF` 경고는 줄바꿈 방식 안내라 무시해도 됩니다.
 
@@ -226,19 +226,19 @@ CONFLICT (content): Merge conflict in server/main.py
 | 서버 | 앱 | 내용 |
 | --- | --- | --- |
 | `server/schemas.py` | `mobile/src/lib/types.ts` | 앱↔서버 데이터 형식 |
-| `server/data/response_procedures.json` | `mobile/src/lib/response_procedures.json` | 대응 절차 DB (같은 파일을 두 곳에 복사 — 앱 데모 모드용) |
-| `server/privacy.py` | `mobile/src/lib/mask.ts` | 개인정보 가리기 규칙 |
-| `server/model_preprocess.py` | 학습 데이터를 만든 전처리 코드 (`notebooks/`) | 모델 입력 형태 (`[URL]`, `[PHONE]`). 학습 전처리를 바꾸면 서버도 같이 바꾸고 `python eval/check_preprocess.py 데이터.csv` 로 일치율 확인 |
+| `server/respond/data/response_procedures.json` | `mobile/src/lib/response_procedures.json` | 대응 절차 DB (같은 파일을 두 곳에 복사 — 앱 데모 모드용) |
+| `server/common/privacy.py` | `mobile/src/lib/mask.ts` | 개인정보 가리기 규칙 |
+| `server/detect/preprocess.py` | 학습 데이터를 만든 전처리 코드 (`notebooks/`) | 모델 입력 형태 (`[URL]`, `[PHONE]`). 학습 전처리를 바꾸면 서버도 같이 바꾸고 `python detect/eval/check_preprocess.py 데이터.csv` 로 일치율 확인 |
 
 데이터 형식(`schemas.py`)을 바꾸는 PR은 제목에 `[형식 변경]` 을 붙이고 유진이 확인한 뒤 합칩니다.
 
 ### 5-5. 충돌 줄이는 법
 - **내 코드는 내 파일에.** `server/main.py` 의 TODO 자리에는 함수 호출 한 줄만 넣고, 실제 코드는 새 파일에 씁니다.
-  예: RAG → `server/rag/`, 대응 절차 → `server/responder.py`. 판별은 `server/detector.py`(모델 불러오기)가 저장소의 `model/best_model_seed42` 를 읽으니 모델 파일만 바꾸면 됩니다 ([SETUP 3-3](docs/SETUP.md)).
-- **판별 담당 3명은 같은 파일을 고치기 쉬우니** `server/model_preprocess.py` 는 한 명(태경)이 맡고, 나머지는 각자 노트북 파일(`notebooks/이름_모델.ipynb`)에서 작업하기.
+  **기능 하나 = 폴더 하나**: OCR `server/ocr/`, 판정 `server/detect/`, RAG `server/rag/`, 대응 절차 `server/respond/`, 공용 `server/common/`. 판별은 `server/detect/detector.py`(모델 불러오기)가 저장소의 `model/best_model_seed42` 를 읽으니 모델 파일만 바꾸면 됩니다 ([SETUP 3-3](docs/SETUP.md)).
+- **판별 담당 3명은 같은 파일을 고치기 쉬우니** `server/detect/preprocess.py` 는 한 명(태경)이 맡고, 나머지는 각자 노트북 파일(`notebooks/이름_모델.ipynb`)에서 작업하기.
 - **Colab 노트북을 올릴 때:** `런타임 → 모든 출력 지우기` 후 `.ipynb` 로 내려받아 `notebooks/` 에 넣습니다. 출력에 데이터 문장(FP/FN 목록)과 큰 그림이 들어가서 용량이 커지고 데이터가 그대로 올라가요.
-- 여러 명이 같이 쓰는 파일(`server/main.py`, `server/requirements*.txt`, `mobile/package.json`, `README.md`)은 **고치기 전에 팀 채팅에 한 줄** 남기기.
-- 패키지를 추가했으면 `requirements.txt` 에 넣고 PR 내용에 적어 주세요.
+- 여러 명이 같이 쓰는 파일(`server/main.py`, `server/requirements/`, `mobile/package.json`, `README.md`)은 **고치기 전에 팀 채팅에 한 줄** 남기기.
+- 패키지를 추가했으면 `server/requirements/` 의 내 기능 파일(ocr·model·rag 등)에 넣고 PR 내용에 적어 주세요.
 - 작업 시작 전 `git pull --no-edit origin main` 을 습관처럼. 오래 안 받을수록 충돌이 커집니다.
 
 ---
@@ -260,7 +260,7 @@ git pull
 git lfs pull          # 탐지 모델 파일(442MB) 받기
 cd server
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements/all.txt   # 처음 한 번 (모델·OCR·RAG 포함, 오래 걸림)
 uvicorn main:app --host 0.0.0.0 --port 8000
 
 # 터미널 2: 앱

@@ -11,7 +11,7 @@ HERE = Path(__file__).parent
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
-    import db
+    from common import db
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setenv("SAFEMATE_ADMIN_TOKEN", "test-token")
     import main
@@ -74,7 +74,7 @@ def test_explain_with_user_status(client):
 
 def test_rag_stage_rule_matches_team_doc():
     """팀 문서 4-4 표"""
-    import mock_logic
+    from common import mock_logic
     from schemas import UserStatus
     no = dict.fromkeys(KEYS, "no")
     assert mock_logic.rag_stages(None) == [0]
@@ -91,7 +91,7 @@ def test_respond_rejects_old_4_question_format(client):
 
 def test_procedure_db_is_consistent():
     """수빈님 절차 DB: 선택 규칙이 가리키는 절차·출처·연락처가 모두 있어야 한다"""
-    db = json.loads((HERE.parent / "data" / "response_procedures.json").read_text(encoding="utf-8-sig"))
+    db = json.loads((HERE.parent / "respond" / "data" / "response_procedures.json").read_text(encoding="utf-8-sig"))
     procedures, fields = db["procedures"], db["input"]["required_fields"]
     sel = db["selection"]
     ids = set(sel["common"])
@@ -107,7 +107,7 @@ def test_procedure_db_is_consistent():
         assert all(c in db["contacts"] for c in p["contact_ids"])
     # 앱 데모 모드가 쓰는 사본과 같은 파일이어야 한다
     assert (HERE.parent.parent / "mobile" / "src" / "lib" / "response_procedures.json").read_bytes() == \
-        (HERE.parent / "data" / "response_procedures.json").read_bytes()
+        (HERE.parent / "respond" / "data" / "response_procedures.json").read_bytes()
 
 
 def test_respond_matches_db_scenarios(client):
@@ -137,7 +137,7 @@ def test_respond_invalid_is_422(client, bad):
 
 
 def test_mask_cases_match():
-    from privacy import mask_text
+    from common.privacy import mask_text
     for c in json.loads((HERE / "mask_cases.json").read_text(encoding="utf-8")):
         assert mask_text(c["input"])[0] == c["expected"], c["input"]
 
@@ -240,7 +240,7 @@ def test_respond_answer_key():
     """eval/respond_cases.json(공식 자료 기준 정답표)으로 /respond 를 채점 — 하나라도 틀리면 실패"""
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "respond" / "eval"))
     import build_cases
     import eval_respond
     import json
@@ -253,11 +253,11 @@ def test_respond_answer_key_catches_mistakes():
     """정답표가 실제로 틀린 안내를 잡아내는지 (절차 빠짐 / 112보다 다른 절차 먼저 / 중복 절차)"""
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "respond" / "eval"))
     import build_cases
     import eval_respond
     c = next(x for x in build_cases.build() if x["id"] == "c000011")  # 계좌이체 + 소액결제
-    import mock_logic
+    from common import mock_logic
     from schemas import UserStatus
     from main import respond_steps
     good = respond_steps(UserStatus(**c["state"])).model_dump()

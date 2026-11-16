@@ -43,26 +43,21 @@ safemate/
 │  ├─ src/lib/types.ts          앱↔서버 데이터 형식 (schemas.py 와 같음)
 │  ├─ src/lib/api.ts            서버 호출 (mock ↔ FastAPI 전환, 시간 초과·오류 처리)
 │  ├─ src/lib/mock.ts           가짜 판정·설명 + 대응 절차 (서버와 같은 규칙, 아래 DB 사본 사용)
-│  ├─ src/lib/response_procedures.json  대응 절차 DB 사본 (server/data 와 같은 파일)
-│  ├─ src/lib/mask.ts           개인정보 가리기 (server/privacy.py 와 같은 규칙)
+│  ├─ src/lib/response_procedures.json  대응 절차 DB 사본 (server/respond/data 와 같은 파일)
+│  ├─ src/lib/mask.ts           개인정보 가리기 (server/common/privacy.py 와 같은 규칙)
 │  ├─ src/lib/storage.ts        기기 안 저장 (기록, 참여 동의 여부)
 │  └─ app.json                  앱 이름, 아이콘, 사진 접근 권한 문구
-├─ model/best_model_seed42/     탐지 모델 M4b KLUE-RoBERTa (태경, Git LFS 442MB)
-├─ predict.py                   모델 단독 시험 (태경)
-├─ requirements.txt             모델 학습·시험 환경 (태경)
-└─ server/                      ← FastAPI
-   ├─ main.py                   엔드포인트 — 각 담당 코드를 연결하는 곳 (유진)
-   ├─ schemas.py                Pydantic 데이터 형식 (API 형식의 원본)
-   ├─ detector.py               /detect 모델 불러오기·판정 (보류 3% 구간 포함)
-   ├─ model_preprocess.py       모델 입력 전처리 ([URL], [PHONE]) (태경)
-   ├─ rag/                      /explain 공식 자료 검색 + Gemini (예원, rag/README.md)
-   ├─ responder.py              /respond 절차 선택 (수빈, README-response.md)
-   ├─ data/response_procedures.json  공식 대응 절차 DB v0.3 (수빈)
-   ├─ ocr/                      /ocr 캡처 → 글자 + OCR 평가 도구 (유진, ocr/README.md)
-   ├─ mock_logic.py             모델·RAG가 없을 때 쓰는 가짜 판정·설명
-   ├─ privacy.py                개인정보 가리기
-   ├─ db.py                     서비스 개선용 수집 DB (SQLite 파일 하나)
-   ├─ eval/                     대응 안내 정답표·채점, 보류 구간 정하기, 전처리 확인
+├─ model/                       탐지 모델 (태경): best_model_seed42/ (Git LFS 442MB) · predict.py · requirements.txt
+└─ server/                      ← FastAPI (기능 하나 = 폴더 하나)
+   ├─ main.py                   서버 입구 — 각 폴더의 기능을 연결만 함 (유진)
+   ├─ schemas.py                앱과 주고받는 데이터 모양 (API 형식의 원본)
+   ├─ ocr/                      /ocr     캡처 → 글자 (유진)            engine.py · cleanup.py · eval/ · README.md
+   ├─ detect/                   /detect  스미싱 판정 (태경 모델 연결)  detector.py · preprocess.py · eval/ · README.md
+   ├─ rag/                      /explain 근거 설명 (예원)             explainer.py … · chroma_db/ · README.md
+   ├─ respond/                  /respond 대응 절차 (수빈)             responder.py · data/ · eval/ · README.md
+   ├─ common/                   공용: privacy.py 개인정보 가리기 · db.py 수집 DB · mock_logic.py 예시 응답
+   ├─ requirements/             설치 목록: base · dev · ocr · model · rag · all(전부)
+   ├─ data/                     수집 DB collected.db 가 생기는 곳 (GitHub 에 안 올라감)
    └─ tests/                    pytest (python -m pytest -q)
 ```
 
@@ -136,7 +131,7 @@ Python 3.10 이상이 필요합니다 (https://www.python.org, 설치 화면에�
 cd server
 py -m venv .venv
 .venv\Scripts\Activate.ps1          # 앞에 (.venv) 가 붙으면 성공
-pip install -r requirements.txt
+pip install -r requirements/base.txt   # 기본만. 모델·OCR·RAG 까지 전부는 requirements/all.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -173,7 +168,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `/ocr` 만 multipart, 나머지는 모두 JSON입니다.
 - 선택 필드는 값이 없으면 `null`. 오류는 FastAPI 기본 형식 `{"detail": ...}` 이고, 필수 필드가 없거나 값이 틀리면 422입니다.
 - 경로 접두사(`/api/v1`), `request_id`, 통합 API(`/analyze`)는 쓰지 않습니다.
-- **입출력 형식(`schemas.py`)만 지키면 앱 화면은 손대지 않아도 됩니다.** 각자 코드는 자기 파일(`detector.py`·`model_preprocess.py`, `rag/`, `responder.py`, `ocr/`)에 있고, `main.py` 는 그 함수를 부르기만 합니다.
+- **입출력 형식(`schemas.py`)만 지키면 앱 화면은 손대지 않아도 됩니다.** 각자 코드는 자기 폴더(`detect/`, `rag/`, `respond/`, `ocr/`)에 있고, `main.py` 는 그 함수를 부르기만 합니다.
 
 ### 3-2. 앱 호출 순서와 대기 시간
 
@@ -218,14 +213,14 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `score` 는 0~1 스미싱 확률입니다. 판정은 **보류 비율 3%(팀 결정)** 구간 lo·hi 로 나눕니다:
   `score > hi` → `smishing`(high), `lo ≤ score ≤ hi` → `suspicious`(medium, 앱 "주의 필요" = 판단 보류), `score < lo` → `safe`(low).
   lo·hi 는 모델팀이 valid 예측에서 0.5 에 가장 가까운 3% 를 덮는 범위로 정합니다 (test 는 보지 않음):
-  `python eval/choose_hold_band.py predictions_seed42.csv` → `server/data/hold_band.json` (GitHub에 올림). 이 파일이 없으면 0.5 기준 두 가지 판정만 합니다.
+  `python detect/eval/choose_hold_band.py predictions_seed42.csv` → `server/detect/hold_band.json` (GitHub에 올림). 이 파일이 없으면 0.5 기준 두 가지 판정만 합니다.
 - `model` 값은 `모델번호-구성-시드` 로 고정합니다. 지금 서빙: `m4b-klue-roberta-s42`. `/collect` 에도 그대로 저장되어 모델별 평가에 씁니다 (64자 이하).
 - **모델 파일**: 태경님이 저장소 `model/best_model_seed42/` 에 **Git LFS** 로 올렸습니다 (`model.safetensors` 442MB). 서버가 이 폴더를 자동으로 씁니다.
   ```powershell
   git lfs install          # 처음 한 번 (Git for Windows 에 들어 있음)
   git lfs pull             # 모델 파일 받기. 받기 전에는 135바이트짜리 안내 파일만 있음
   cd server
-  pip install -r requirements-model.txt    # torch 2.14.1, transformers 5.23.0 (태경님 환경과 같게)
+  pip install -r requirements/model.txt    # torch 2.14.1, transformers 5.23.0 (태경님 환경과 같게)
   ```
   다른 모델을 시험할 때만 `$env:SAFEMATE_MODEL_DIR="모델 폴더"` 로 바꿉니다. 모델 파일·패키지가 없으면 서버는 mock 규칙으로 돌고 시작 로그에 이유를 남깁니다.
 - LFS 는 무료 저장·다운로드 한도가 있으니 모델을 자주 바꿔 올리지 않습니다 (GitHub `Settings → Billing` 에서 사용량 확인).
@@ -270,7 +265,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 **켜는 법** (자세한 내용은 `server/rag/README.md`)
 ```powershell
 cd server
-pip install -r requirements.txt -r requirements-rag.txt
+pip install -r requirements/base.txt -r requirements/rag.txt
 $env:GOOGLE_API_KEY="예원님에게 받은 키"      # 깃·코드에 넣지 않기
 uvicorn main:app --host 0.0.0.0 --port 8000      # 처음엔 임베딩 모델 bge-m3(약 2.3GB) 다운로드로 오래 걸림
 ```
@@ -307,7 +302,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000      # 처음엔 임베딩 모델 bg
 - `calls[]`: 전화 버튼. 돈을 보냈으면 112가 맨 앞.
 - 절차 문구는 **공식 절차 DB에서만 고르고** LLM이 새로 만들지 않습니다.
 
-**절차 DB와 선택 코드 (수빈)**: `server/data/response_procedures.json` v0.3.0 (절차 16개, 공식 출처 11개)와 `server/responder.py`.
+**절차 DB와 선택 코드 (수빈)**: `server/respond/data/response_procedures.json` v0.3.0 (절차 16개, 공식 출처 11개)와 `server/respond/responder.py`.
 - 선택: 공통 절차 + 질문별로 '예'(또는 '모르겠어요')인 절차를 합치고 → 중복 절차 빼기(suppress) → `now` → `today`, `order` 순.
 - Q6 은 결제 종류를 따로 묻지 않아 휴대폰 소액결제 대응과 카드 부정결제 대응(카드사 연락·보상 신청, 112)을 함께 안내합니다. 자세한 근거는 `server/README-response.md`.
 - 전화 버튼: 112(금전·카드 피해) → 118 순. 112가 있으면 앱에서 빨간 버튼으로 먼저 보여 줍니다.
@@ -316,7 +311,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000      # 처음엔 임베딩 모델 bg
 
 ### 3-6. 실제 OCR 켜기
 ```powershell
-pip install -r requirements-ocr.txt     # PyTorch 포함 약 1GB, 처음 한 번
+pip install -r requirements/ocr.txt     # PyTorch 포함 약 1GB, 처음 한 번
 ```
 - 설치 후 서버를 다시 켜면 EasyOCR(한국어+영어)로 읽습니다. 첫 요청 때 모델(약 100MB)을 자동으로 받아서 1~2분 걸리고, 그다음부터 캡처 한 장에 노트북 CPU 기준 5~10초 정도예요.
 - 응답: `text`, `confidence`(OCR 신뢰도 — 탐지 `score` 와 다른 값), `engine`(`easyocr`/`google`/`mock`), `sender`(캡처 위쪽 발신번호, 없으면 `null`).
@@ -346,17 +341,17 @@ pip install -r requirements-ocr.txt     # PyTorch 포함 약 1GB, 처음 한 번
 
 ### 3-8. 테스트와 평가
 ```powershell
-pip install -r requirements-dev.txt
+pip install -r requirements/dev.txt
 python -m pytest -q                       # API 형식·개인정보 가리기·피해 상황 답 729가지·대응 안내 정답표·OCR 정리 규칙
-python eval/eval_respond.py -v            # 대응 안내 평가 (작업성공률·오절차비율·필수 누락률)
-python eval/eval_respond.py --url http://127.0.0.1:8000   # 켜 둔 서버의 /respond 평가
-python eval/build_cases.py                # 정답표 다시 만들기 (build_cases.py 의 RULES 를 고쳤을 때만)
+python respond/eval/eval_respond.py -v            # 대응 안내 평가 (작업성공률·오절차비율·필수 누락률)
+python respond/eval/eval_respond.py --url http://127.0.0.1:8000   # 켜 둔 서버의 /respond 평가
+python respond/eval/build_cases.py                # 정답표 다시 만들기 (build_cases.py 의 RULES 를 고쳤을 때만)
 ```
-- 정답표 `eval/respond_cases.json` (71케이스 = 예/아니요 64 + 하나만 '모르겠어요' 6 + 전부 '모르겠어요' 1)은 `eval/build_cases.py` 가 만듭니다.
+- 정답표 `respond/eval/respond_cases.json` (71케이스 = 예/아니요 64 + 하나만 '모르겠어요' 6 + 전부 '모르겠어요' 1)은 `eval/build_cases.py` 가 만듭니다.
   절차 DB의 선택 규칙을 가져다 쓰지 않고 공식 자료가 질문별로 말하는 '꼭 할 절차 / 해도 되는 절차 / 틀리거나 중복인 절차'를 따로 적은 것입니다. **작성자 분리: 정답표 유진, 절차 DB 수빈.**
 - 채점: 필수 절차 누락, 오절차, 전화 버튼, 돈·카드 피해면 112 와 지급정지가 맨 앞(앱을 설치했으면 '통신 차단'만 그보다 앞 허용 — 전화 가로채기 앱), `now` 가 `today` 보다 앞, '모르겠어요' 개수만큼 `?` 표시.
 - 절차 DB v0.3 결과(11/16): 작업성공률 100% (71/71), 오절차비율 0%, 필수 누락률 0%.
-- 보류 구간: `python eval/choose_hold_band.py predictions_seed42.csv` (3-3). 모델 전처리 확인: `python eval/check_preprocess.py 학습데이터.csv`.
+- 보류 구간: `python detect/eval/choose_hold_band.py predictions_seed42.csv` (3-3). 모델 전처리 확인: `python detect/eval/check_preprocess.py 학습데이터.csv`.
 
 ### 3-9. OCR 결과 CSV (OCR 평가용)
 캡처를 한 폴더에 모아 한 번에 읽고 CSV로 저장합니다. 이미지는 복사·저장하지 않습니다.
