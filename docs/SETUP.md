@@ -9,7 +9,8 @@
 - 로그인: 없음 (문자 확인에 계정이 필요 없고, 받은 문자를 계정과 묶어 저장하지 않기 위해)
 - 협업 방법(브랜치·PR·규칙): [README.md](../README.md)
 
-지금은 **앱 안의 가짜(mock) 응답**으로 전체 흐름이 돌아갑니다. 서버 없이 앱만 켜도 모든 화면을 볼 수 있습니다.
+앱만 켜면 **앱 안의 가짜(mock) 응답**으로 전체 흐름이 돌아갑니다 (서버 없이 모든 화면 확인 가능).
+서버를 켜고 앱이 서버를 쓰게 하면(3장) 실제 모델(태경)·RAG(예원)·대응 절차 DB(수빈)·OCR(유진)로 동작합니다.
 
 > **API 형식의 원본은 `server/schemas.py`** 이고, 앱의 `mobile/src/lib/types.ts` 및 팀 API 명세와 항상 같아야 합니다.
 > 형식을 바꿀 때는 명세 → `schemas.py` → `types.ts` 를 함께 고칩니다.
@@ -41,19 +42,27 @@ safemate/
 │  ├─ src/lib/theme.ts          색 (피그마와 같은 값)
 │  ├─ src/lib/types.ts          앱↔서버 데이터 형식 (schemas.py 와 같음)
 │  ├─ src/lib/api.ts            서버 호출 (mock ↔ FastAPI 전환, 시간 초과·오류 처리)
-│  ├─ src/lib/mock.ts           가짜 판정·설명 + 임시 대응 절차
+│  ├─ src/lib/mock.ts           가짜 판정·설명 + 대응 절차 (서버와 같은 규칙, 아래 DB 사본 사용)
+│  ├─ src/lib/response_procedures.json  대응 절차 DB 사본 (server/data 와 같은 파일)
 │  ├─ src/lib/mask.ts           개인정보 가리기 (server/privacy.py 와 같은 규칙)
 │  ├─ src/lib/storage.ts        기기 안 저장 (기록, 참여 동의 여부)
 │  └─ app.json                  앱 이름, 아이콘, 사진 접근 권한 문구
+├─ model/best_model_seed42/     탐지 모델 M4b KLUE-RoBERTa (태경, Git LFS 442MB)
+├─ predict.py                   모델 단독 시험 (태경)
+├─ requirements.txt             모델 학습·시험 환경 (태경)
 └─ server/                      ← FastAPI
-   ├─ main.py                   엔드포인트 + 담당자 TODO 자리
+   ├─ main.py                   엔드포인트 — 각 담당 코드를 연결하는 곳 (유진)
    ├─ schemas.py                Pydantic 데이터 형식 (API 형식의 원본)
-   ├─ mock_logic.py             가짜 판정·설명 + 임시 절차 DB로 대응 안내
-   ├─ data/procedures.json      임시 대응 절차 DB (공식 절차 DB로 교체 예정, 3-5)
-   ├─ ocr_engine.py             캡처 → 글자 (EasyOCR / Google Vision / mock)
+   ├─ detector.py               /detect 모델 불러오기·판정 (보류 3% 구간 포함)
+   ├─ model_preprocess.py       모델 입력 전처리 ([URL], [PHONE]) (태경)
+   ├─ rag/                      /explain 공식 자료 검색 + Gemini (예원, rag/README.md)
+   ├─ responder.py              /respond 절차 선택 (수빈, README-response.md)
+   ├─ data/response_procedures.json  공식 대응 절차 DB v0.3 (수빈)
+   ├─ ocr/                      /ocr 캡처 → 글자 + OCR 평가 도구 (유진, ocr/README.md)
+   ├─ mock_logic.py             모델·RAG가 없을 때 쓰는 가짜 판정·설명
    ├─ privacy.py                개인정보 가리기
    ├─ db.py                     서비스 개선용 수집 DB (SQLite 파일 하나)
-   ├─ eval/                     대응 안내 임시 평가, OCR 결과 CSV
+   ├─ eval/                     대응 안내 정답표·채점, 보류 구간 정하기, 전처리 확인
    └─ tests/                    pytest (python -m pytest -q)
 ```
 
@@ -134,7 +143,8 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `--host 0.0.0.0` 이 있어야 아이폰에서 노트북 서버에 접속할 수 있어요.
 - 처음 실행할 때 **Python** 방화벽 허용 창이 뜨면 개인 네트워크 허용.
 - 노트북 브라우저에서 http://127.0.0.1:8000/docs 를 열면 모든 API를 바로 시험해 볼 수 있습니다. **각자 자기 API가 명세대로 응답하는지 여기서 먼저 확인**합니다.
-- 서버를 켤 때 터미널에 `OCR 엔진: ...` 이 찍힙니다. `mock` 이면 3-6을 보세요.
+- 서버를 켤 때 터미널에 `OCR: … / 탐지: … / 설명: …` 이 찍힙니다. `mock` 이 있으면 그 기능은 아직 예시 응답입니다 → 탐지 3-3, 설명 3-4, OCR 3-6.
+  같은 내용을 http://127.0.0.1:8000/health 에서도 볼 수 있어요.
 
 ### 앱이 서버를 쓰게 하기
 1. `mobile` 폴더에 `.env` 파일을 만들고 한 줄을 넣습니다. (`.env.example` 참고)
@@ -153,9 +163,9 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 | --- | --- | --- | --- | --- |
 | GET | `/health` | 서버 확인 | 앱·서버 | 완료 |
 | POST | `/ocr` | 캡처 이미지에서 문자 읽기 | 앱·서버 | 완료 (EasyOCR) |
-| POST | `/detect` | 스미싱 판정 | 모델 | **mock** → 실제 모델로 교체 (3-3) |
-| POST | `/explain` | 위험 이유와 공식 근거 | RAG | **mock** → RAG 서버 이식 (3-4) |
-| POST | `/respond` | 피해 상황별 대응 절차 | 대응 절차 | **임시 규칙** → 공식 절차 DB로 교체 (3-5) |
+| POST | `/detect` | 스미싱 판정 | 모델 (태경) | M4b 연결 (3-3). 모델 파일·패키지가 없으면 mock |
+| POST | `/explain` | 위험 이유와 공식 근거 | RAG (예원) | RAG 연결 (3-4). 패키지·API 키가 없으면 mock |
+| POST | `/respond` | 피해 상황별 대응 절차 | 대응 절차 (수빈) | 공식 절차 DB v0.3 연결 (3-5) |
 | POST | `/collect` | 동의한 사용자의 문자 저장 | 앱·서버 | 완료 (3-7) |
 | POST | `/collect/{id}/feedback` | "판정이 맞았나요?" 답 저장 | 앱·서버 | 완료 |
 | GET | `/admin/stats`, `/admin/export.csv` | 수집 통계와 CSV (토큰 필요) | 앱·서버 | 완료 |
@@ -163,7 +173,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `/ocr` 만 multipart, 나머지는 모두 JSON입니다.
 - 선택 필드는 값이 없으면 `null`. 오류는 FastAPI 기본 형식 `{"detail": ...}` 이고, 필수 필드가 없거나 값이 틀리면 422입니다.
 - 경로 접두사(`/api/v1`), `request_id`, 통합 API(`/analyze`)는 쓰지 않습니다.
-- **입출력 형식(`schemas.py`)만 지키면 앱 화면은 손대지 않아도 됩니다.** `main.py` 의 TODO 자리에는 함수 호출 한 줄만 넣고, 실제 코드는 새 파일(예: `server/detector.py`, `server/rag/`)에 씁니다.
+- **입출력 형식(`schemas.py`)만 지키면 앱 화면은 손대지 않아도 됩니다.** 각자 코드는 자기 파일(`detector.py`·`model_preprocess.py`, `rag/`, `responder.py`, `ocr/`)에 있고, `main.py` 는 그 함수를 부르기만 합니다.
 
 ### 3-2. 앱 호출 순서와 대기 시간
 
@@ -200,14 +210,25 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 // 요청
 { "text": "[Web발신]\n[한빛택배] ... http://hanbit-dlvr.xyz/k2Rx", "sender": "010-4821-7730" }
 // 응답
-{ "verdict": "smishing", "score": 0.93, "level": "high", "model": "m4-klue-roberta-s42" }
+{ "verdict": "smishing", "score": 0.93, "level": "high", "model": "m4b-klue-roberta-s42" }
 ```
 
 - 요청 `text` 는 1~1000자, **마스킹 전 원문**입니다. 모델은 URL을 `[URL]`, 전화번호를 `[PHONE]` 으로 바꾼 데이터로 학습했으므로, `/detect` 안에서 학습 때와 같은 규칙의 `mask_text(text) -> str` 로 전처리한 뒤 추론합니다.
-- `score` 는 0~1 스미싱 확률입니다. `score` → `verdict`·`level` 구간(lo, hi)과 `suspicious` 의 뜻은 **아직 확정 전**입니다. 정해지면 이 문서에 적어 주세요.
-- `model` 값은 `모델번호-구성-시드` 로 고정합니다. 예: `m3-char-tfidf-lr`, `m4-klue-roberta-s42`, `ens-m3-m4-s42`. `/collect` 에도 그대로 저장되어 모델별 평가에 씁니다 (64자 이하).
-- **모델 파일은 GitHub에 올리지 않습니다** (M4 약 423MB, GitHub는 100MB 초과 파일 거부). 구글 드라이브나 Hugging Face에 올리고, 받는 방법과 놓을 위치(예: `server/models/`)를 이 문서에 적어 주세요.
-- 먼저 M3로 서빙해 연결을 확인하고, 개선 모델은 나중에 교체해도 앱은 그대로 동작합니다.
+  ⚠ 태경님 `predict.py` 주석은 "전처리 없이 그대로" 넣으라고 되어 있어 확인이 필요합니다. 서버 점수가 노트북 예측(`predictions_seed42.csv`)과 같은지로 확인합니다.
+- `score` 는 0~1 스미싱 확률입니다. 판정은 **보류 비율 3%(팀 결정)** 구간 lo·hi 로 나눕니다:
+  `score > hi` → `smishing`(high), `lo ≤ score ≤ hi` → `suspicious`(medium, 앱 "주의 필요" = 판단 보류), `score < lo` → `safe`(low).
+  lo·hi 는 모델팀이 valid 예측에서 0.5 에 가장 가까운 3% 를 덮는 범위로 정합니다 (test 는 보지 않음):
+  `python eval/choose_hold_band.py predictions_seed42.csv` → `server/data/hold_band.json` (GitHub에 올림). 이 파일이 없으면 0.5 기준 두 가지 판정만 합니다.
+- `model` 값은 `모델번호-구성-시드` 로 고정합니다. 지금 서빙: `m4b-klue-roberta-s42`. `/collect` 에도 그대로 저장되어 모델별 평가에 씁니다 (64자 이하).
+- **모델 파일**: 태경님이 저장소 `model/best_model_seed42/` 에 **Git LFS** 로 올렸습니다 (`model.safetensors` 442MB). 서버가 이 폴더를 자동으로 씁니다.
+  ```powershell
+  git lfs install          # 처음 한 번 (Git for Windows 에 들어 있음)
+  git lfs pull             # 모델 파일 받기. 받기 전에는 135바이트짜리 안내 파일만 있음
+  cd server
+  pip install -r requirements-model.txt    # torch 2.14.1, transformers 5.23.0 (태경님 환경과 같게)
+  ```
+  다른 모델을 시험할 때만 `$env:SAFEMATE_MODEL_DIR="모델 폴더"` 로 바꿉니다. 모델 파일·패키지가 없으면 서버는 mock 규칙으로 돌고 시작 로그에 이유를 남깁니다.
+- LFS 는 무료 저장·다운로드 한도가 있으니 모델을 자주 바꿔 올리지 않습니다 (GitHub `Settings → Billing` 에서 사용량 확인).
 
 ### 3-4. `/explain` 붙일 때 (RAG)
 
@@ -246,6 +267,16 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `/explain` 은 **위험 이유와 근거만** 돌려주고 대응 행동 문구는 만들지 않습니다 (대응은 `/respond`).
 - 근거를 못 찾으면 `reasons`·`sources` 를 빈 배열로 → 앱이 118·112 안내를 보여 줍니다.
 
+**켜는 법** (자세한 내용은 `server/rag/README.md`)
+```powershell
+cd server
+pip install -r requirements.txt -r requirements-rag.txt
+$env:GOOGLE_API_KEY="예원님에게 받은 키"      # 깃·코드에 넣지 않기
+uvicorn main:app --host 0.0.0.0 --port 8000      # 처음엔 임베딩 모델 bge-m3(약 2.3GB) 다운로드로 오래 걸림
+```
+- 시작 로그·`/health` 의 `explain` 이 `rag` 면 RAG, `mock (...)` 이면 괄호 안이 이유입니다 (패키지·키 없음 등). mock 이어도 앱 흐름은 그대로 돕니다.
+- `SAFEMATE_EXPLAIN=rag` 로 켜면 mock 으로 넘어가지 않고 503 을 돌려줍니다 (평가할 때). 오류: `safe`·빈 문자 422, 키·DB 문제·Gemini 시간 초과 503.
+
 ### 3-5. `/respond` 와 피해 상황 질문 (대응 절차)
 
 ```json
@@ -255,8 +286,8 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 // 응답
 {
   "situation": ["링크 클릭", "앱 설치"],
-  "steps": [ { "id": "remove_app", "when": "now", "title": "악성 앱 찾아서 지우기",
-               "detail": "...", "source": "경찰청", "url": null } ],
+  "steps": [ { "id": "isolate_device", "when": "now", "title": "의심 앱 설치 여부를 확인하고 필요하면 통신을 차단하세요",
+               "detail": "...", "source": "한국인터넷진흥원(KISA)", "url": "https://..." } ],
   "calls": [ { "label": "118 상담", "number": "118" } ]
 }
 ```
@@ -264,11 +295,11 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 | 질문 | 필드 | 뜻 |
 | --- | --- | --- |
 | Q1 | `clicked_url` | 문자의 링크를 눌렀음 |
-| Q2 | `installed_app` | 앱(또는 프로필)을 설치했음 |
+| Q2 | `installed_app` | 문자나 안내를 따라 앱을 설치했음 (설치 파일만 받았으면 아니요) |
 | Q3 | `entered_personal_info` | 개인정보(이름, 주민번호, 주소, 아이디, 비밀번호)를 입력했음 |
 | Q4 | `entered_financial_info` | 금융정보(계좌, 카드, OTP, 인증번호)를 입력했음 |
-| Q5 | `lost_money` | 계좌이체 등 실제 금전 피해가 발생했음 (소액결제 제외) |
-| Q6 | `micropayment_damage` | 소액결제·카드결제 피해가 발생했음 |
+| Q5 | `lost_money` | 이체·출금 등 실제 금전 피해가 발생했음 (소액·카드결제는 Q6) |
+| Q6 | `micropayment_damage` | 모르는 휴대폰 소액결제나 카드 결제가 생겼음 |
 
 - 같은 6개 답을 `/explain` 의 `user_status` 로도 보냅니다.
 - `situation`: 화면 위 상황 태그. `unknown` 이면 `링크 클릭?` 처럼 `?`, 피해가 없으면 `["피해 없음"]`.
@@ -276,11 +307,12 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `calls[]`: 전화 버튼. 돈을 보냈으면 112가 맨 앞.
 - 절차 문구는 **공식 절차 DB에서만 고르고** LLM이 새로 만들지 않습니다.
 
-**지금 들어 있는 것은 임시 구현입니다.** 앱 흐름을 먼저 돌리려고 만든 것이라, 공식 절차 DB와 선택 규칙이 완성되면 통째로 교체합니다.
-- `server/data/procedures.json`: 임시 절차 DB. 일부 절차는 공식 원문 확인 전이라 `verified: false` 입니다.
-- 임시 선택 규칙: 6개 답 → 상황 번호(0~7) → 우선순위 `6 → 5 → 3 → 7 → 4 → 2 → 1 → 0` 로 합침.
-- 응답의 `tags` 필드는 명세에 없는 임시 필드입니다. 명세에 넣을지 뺄지 정해 주세요.
-- 교체할 때는 `procedures.json` 과 `mobile/src/lib/mock.ts` 의 STEPS 를 같이 고칩니다.
+**절차 DB와 선택 코드 (수빈)**: `server/data/response_procedures.json` v0.3.0 (절차 16개, 공식 출처 11개)와 `server/responder.py`.
+- 선택: 공통 절차 + 질문별로 '예'(또는 '모르겠어요')인 절차를 합치고 → 중복 절차 빼기(suppress) → `now` → `today`, `order` 순.
+- Q6 은 결제 종류를 따로 묻지 않아 휴대폰 소액결제 대응과 카드 부정결제 대응(카드사 연락·보상 신청, 112)을 함께 안내합니다. 자세한 근거는 `server/README-response.md`.
+- 전화 버튼: 112(금전·카드 피해) → 118 순. 112가 있으면 앱에서 빨간 버튼으로 먼저 보여 줍니다.
+- `main.py` 는 `responder.respond()` 결과에서 원문 링크 주소만 휴대폰에서 열리게 인코딩합니다 (한글이 든 주소).
+- 절차 DB를 바꾸면 `mobile/src/lib/response_procedures.json` 에도 같은 파일을 복사합니다 (앱 데모 모드용. 다르면 pytest 가 실패).
 
 ### 3-6. 실제 OCR 켜기
 ```powershell
@@ -289,7 +321,8 @@ pip install -r requirements-ocr.txt     # PyTorch 포함 약 1GB, 처음 한 번
 - 설치 후 서버를 다시 켜면 EasyOCR(한국어+영어)로 읽습니다. 첫 요청 때 모델(약 100MB)을 자동으로 받아서 1~2분 걸리고, 그다음부터 캡처 한 장에 노트북 CPU 기준 5~10초 정도예요.
 - 응답: `text`, `confidence`(OCR 신뢰도 — 탐지 `score` 와 다른 값), `engine`(`easyocr`/`google`/`mock`), `sender`(캡처 위쪽 발신번호, 없으면 `null`).
 - 오류: 이미지가 아니면 400, 10MB 초과 413, 읽기 실패 500.
-- 상태 표시줄(시간·배터리), "문자 메시지" 같은 화면 글자는 빼고, 밑줄 친 링크를 잘못 읽는 경우(`httpll...`, `xyz` 앞 점 빠짐)는 자동으로 고칩니다.
+- 상태 표시줄(시간·배터리), "문자 메시지" 같은 화면 글자는 빼고, 밑줄 친 링크를 잘못 읽는 경우(`httpll...`, `xyz` 앞 점 빠짐)와 줄 끝에서 잘린 링크는 자동으로 고칩니다.
+- 정확도 개선 스위치(원본 해상도·다크 모드 반전·흐린 부분 다시 읽기·링크 줄 잇기)와 측정 방법은 `server/ocr/README.md`.
 - 앱은 인식 결과를 사용자가 확인·수정한 뒤 **수정본**을 `/detect` 에 보냅니다.
 - 더 정확하게 하려면 Google Cloud Vision: `$env:OCR_ENGINE="google"`, `$env:GOOGLE_VISION_API_KEY="키"` 를 넣고 서버를 켭니다 (월 1,000건 무료). 키는 GitHub에 올리지 않습니다.
 - 캡처 사진은 메모리에서만 읽고 **저장하지 않습니다.**
@@ -314,18 +347,24 @@ pip install -r requirements-ocr.txt     # PyTorch 포함 약 1GB, 처음 한 번
 ### 3-8. 테스트와 평가
 ```powershell
 pip install -r requirements-dev.txt
-python -m pytest -q                       # API 형식·개인정보 가리기·피해 상황 답 729가지 테스트
-python eval/eval_respond.py -v            # 대응 안내 임시 평가
+python -m pytest -q                       # API 형식·개인정보 가리기·피해 상황 답 729가지·대응 안내 정답표·OCR 정리 규칙
+python eval/eval_respond.py -v            # 대응 안내 평가 (작업성공률·오절차비율·필수 누락률)
 python eval/eval_respond.py --url http://127.0.0.1:8000   # 켜 둔 서버의 /respond 평가
+python eval/build_cases.py                # 정답표 다시 만들기 (build_cases.py 의 RULES 를 고쳤을 때만)
 ```
-- `eval/respond_cases.json` (70케이스)은 **임시 절차 DB 기준의 임시 정답표**입니다. 임시 규칙을 만든 사람이 같이 만든 것이라 지금 수치(작업성공률 100% 등)는 기준선으로 쓰지 않습니다.
-- 공식 절차 DB가 확정되면 정답 절차 세트를 다시 만들고, **정답표 작성자와 절차 DB 작성자를 다른 사람으로** 합니다. 지표는 필수 절차 포함률(Recall), 불필요 절차 포함 여부입니다.
+- 정답표 `eval/respond_cases.json` (71케이스 = 예/아니요 64 + 하나만 '모르겠어요' 6 + 전부 '모르겠어요' 1)은 `eval/build_cases.py` 가 만듭니다.
+  절차 DB의 선택 규칙을 가져다 쓰지 않고 공식 자료가 질문별로 말하는 '꼭 할 절차 / 해도 되는 절차 / 틀리거나 중복인 절차'를 따로 적은 것입니다. **작성자 분리: 정답표 유진, 절차 DB 수빈.**
+- 채점: 필수 절차 누락, 오절차, 전화 버튼, 돈·카드 피해면 112 와 지급정지가 맨 앞(앱을 설치했으면 '통신 차단'만 그보다 앞 허용 — 전화 가로채기 앱), `now` 가 `today` 보다 앞, '모르겠어요' 개수만큼 `?` 표시.
+- 절차 DB v0.3 결과(11/16): 작업성공률 100% (71/71), 오절차비율 0%, 필수 누락률 0%.
+- 보류 구간: `python eval/choose_hold_band.py predictions_seed42.csv` (3-3). 모델 전처리 확인: `python eval/check_preprocess.py 학습데이터.csv`.
 
 ### 3-9. OCR 결과 CSV (OCR 평가용)
 캡처를 한 폴더에 모아 한 번에 읽고 CSV로 저장합니다. 이미지는 복사·저장하지 않습니다.
 ```powershell
-python eval/ocr_batch.py 캡처폴더 --out ocr_results.csv
-python eval/ocr_batch.py 캡처폴더 --answers 정답.csv --out ocr_results.csv   # 정답(file,text)이 있으면 글자 오류율까지
+python ocr/eval/ocr_batch.py 캡처폴더 --out ocr_results.csv
+python ocr/eval/ocr_batch.py 캡처폴더 --answers 정답.csv --out ocr_results.csv   # 정답(file,text)이 있으면 글자 오류율까지
+python ocr/eval/ocr_batch.py 캡처폴더 --answers 정답.csv --compare             # 예전 처리 vs 지금 처리
+python ocr/eval/make_synthetic_caps.py 학습데이터.csv caps                       # 정답을 아는 평가용 캡처 90장 만들기
 ```
 - 열: `file, status, engine, ocr_confidence, sender, ocr_text, answer_text, cer, url_ok`
 - `status`: success / partial(신뢰도 0.6 미만) / empty / failed / unsupported
@@ -334,7 +373,7 @@ python eval/ocr_batch.py 캡처폴더 --answers 정답.csv --out ocr_results.csv
 ---
 
 ## 참고
-- 판정·설명은 아직 **데모용 예시**입니다. '근거 자세히 보기'의 원문 문단도 지금은 데모 문구예요.
+- 앱만 켠 mock 모드의 판정·설명·'근거 자세히 보기' 문단은 **데모용 예시**입니다. 실제 값은 서버를 켜고 3장대로 연결했을 때 나옵니다.
 - 기록은 이 휴대폰(AsyncStorage)에만 최근 50건까지 저장됩니다.
 - Expo Go 없이 아이폰에 진짜 앱으로 설치하려면 Apple 개발자 계정(연 $99)과 EAS 빌드가 필요합니다. 수업 데모에는 Expo Go로 충분합니다.
 - 글꼴은 아이폰 기본 글꼴(Apple SD Gothic Neo)을 씁니다. 피그마는 Noto Sans KR로 되어 있어 글자 모양만 조금 달라요.

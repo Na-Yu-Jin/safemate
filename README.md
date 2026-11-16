@@ -15,11 +15,11 @@
 
 | 이름 | 브랜치 | 맡은 부분 |
 | --- | --- | --- |
-| 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·OCR·모델 불러오기 (`server/main.py`, `ocr_engine.py`, `detector.py`) |
-| 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`) |
-| 태경 | `taekyung` | 스미싱 판별 (`/detect`): 학습 노트북, 모델 전처리 (`notebooks/`, `server/model_preprocess.py`) |
-| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`server/data/procedures.json`) |
-| 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`server/eval/ocr_batch.py`) |
+| 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·연결·OCR·모델 불러오기 (`server/main.py`, `server/ocr/`, `server/detector.py`) |
+| 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`, `server/rag/`) |
+| 태경 | `taekyung` | 스미싱 판별 (`/detect`): 학습 모델 (`model/best_model_seed42/`, `predict.py`), 모델 전처리 (`server/model_preprocess.py`) |
+| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 DB·선택 (`server/data/response_procedures.json`, `server/responder.py`) |
+| 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`server/ocr/eval/ocr_batch.py`) |
 
 > 역할이 바뀌면 이 표를 고쳐 주세요.
 
@@ -28,7 +28,7 @@ main         ← 데모용. 항상 "켜면 돌아가는" 상태로 유지
  ├─ yujin
  ├─ yewon
  ├─ taekyung     ← 각자 자기 브랜치에서만 작업
- ├─ subin
+ ├─ soobin
  └─ chaerin
 ```
 
@@ -226,7 +226,7 @@ CONFLICT (content): Merge conflict in server/main.py
 | 서버 | 앱 | 내용 |
 | --- | --- | --- |
 | `server/schemas.py` | `mobile/src/lib/types.ts` | 앱↔서버 데이터 형식 |
-| `server/data/procedures.json` | `mobile/src/lib/mock.ts` (STEPS) | 대응 절차 |
+| `server/data/response_procedures.json` | `mobile/src/lib/response_procedures.json` | 대응 절차 DB (같은 파일을 두 곳에 복사 — 앱 데모 모드용) |
 | `server/privacy.py` | `mobile/src/lib/mask.ts` | 개인정보 가리기 규칙 |
 | `server/model_preprocess.py` | 학습 데이터를 만든 전처리 코드 (`notebooks/`) | 모델 입력 형태 (`[URL]`, `[PHONE]`). 학습 전처리를 바꾸면 서버도 같이 바꾸고 `python eval/check_preprocess.py 데이터.csv` 로 일치율 확인 |
 
@@ -234,7 +234,7 @@ CONFLICT (content): Merge conflict in server/main.py
 
 ### 5-5. 충돌 줄이는 법
 - **내 코드는 내 파일에.** `server/main.py` 의 TODO 자리에는 함수 호출 한 줄만 넣고, 실제 코드는 새 파일에 씁니다.
-  예: RAG → `server/rag/`. 판별은 `server/detector.py`(모델 불러오기)가 이미 있어서, 학습한 모델 폴더만 바꾸면 됩니다 ([SETUP 3-6](docs/SETUP.md)).
+  예: RAG → `server/rag/`, 대응 절차 → `server/responder.py`. 판별은 `server/detector.py`(모델 불러오기)가 저장소의 `model/best_model_seed42` 를 읽으니 모델 파일만 바꾸면 됩니다 ([SETUP 3-3](docs/SETUP.md)).
 - **판별 담당 3명은 같은 파일을 고치기 쉬우니** `server/model_preprocess.py` 는 한 명(태경)이 맡고, 나머지는 각자 노트북 파일(`notebooks/이름_모델.ipynb`)에서 작업하기.
 - **Colab 노트북을 올릴 때:** `런타임 → 모든 출력 지우기` 후 `.ipynb` 로 내려받아 `notebooks/` 에 넣습니다. 출력에 데이터 문장(FP/FN 목록)과 큰 그림이 들어가서 용량이 커지고 데이터가 그대로 올라가요.
 - 여러 명이 같이 쓰는 파일(`server/main.py`, `server/requirements*.txt`, `mobile/package.json`, `README.md`)은 **고치기 전에 팀 채팅에 한 줄** 남기기.
@@ -254,9 +254,10 @@ CONFLICT (content): Merge conflict in server/main.py
 
 **main으로 데모 실행하기** (터미널 두 개)
 ```powershell
-# 터미널 1: 서버 (모델을 쓸 때는 SETUP 3-6 의 SAFEMATE_MODEL_DIR 먼저)
+# 터미널 1: 서버 (모델·RAG 패키지는 SETUP 3-3, 3-4)
 git switch main
 git pull
+git lfs pull          # 탐지 모델 파일(442MB) 받기
 cd server
 .venv\Scripts\activate
 pip install -r requirements.txt

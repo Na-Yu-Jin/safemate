@@ -2,13 +2,30 @@ node_modules/
 .expo/
 .venv/
 __pycache__/
+*.pyc
 .env
+.DS_Store
+.ipynb_checkpoints/
+
+# 수집 DB·학습 산출물
 *.db
 *.pt
 *.bin
-# *.safetensors
-.DS_Store
-*.csv
-*.pyc
+*.pkl
+*.joblib
+*.onnx
+*.ckpt
 training_args.bin
 checkpoint-*/
+results/
+models/
+best_model*/
+
+# 데이터 (공유 금지 — 구글 드라이브로 주고받기)
+*.csv
+
+# 예외: 팀이 GitHub으로 같이 쓰는 것
+# 탐지 모델 M4b (태경) — model.safetensors 는 Git LFS(.gitattributes)로 올라간다
+!/model/best_model_seed42/
+# 예원 RAG 검색 DB
+!server/rag/chroma_db/**/*.bin

@@ -11,13 +11,14 @@ import { addRecord, newId, patchRecord } from "@/lib/storage";
 import { useFlow } from "@/lib/store";
 import { C } from "@/lib/theme";
 
+// 근거 설명(RAG + LLM 2회 호출)이 10~14초 걸려서 진행 단계를 보여 준다
 const STEPS = ["문자 내용 분석", "공식 자료에서 근거 찾기", "결과 정리"];
 
 export default function AnalyzingScreen() {
   const router = useRouter();
   const { flow, update, consent } = useFlow();
   const [stage, setStage] = useState(0);
-  const [error, setError] = useState<{ title: string; message: string } | null>(null);
+  const [error, setError] = useState<ReturnType<typeof errorText> | null>(null);
   const cancelled = useRef(false);
   const spin = useRef(new Animated.Value(0)).current;
 
@@ -35,9 +36,14 @@ export default function AnalyzingScreen() {
       if (cancelled.current) return;
       setStage(1);
       // 위험이 낮으면 설명(/explain)을 부르지 않는다 (팀 문서 2장). 질문 전이라 user_status 는 null
+      // 설명이 실패하거나 늦어도(RAG·Gemini 문제) 판정 결과와 '피해 상황 확인하기'는 보여 준다
+      let explainFailed = false;
       const explain = detect.verdict === "safe"
         ? { reasons: [], sources: [] }
-        : await api.explain(flow.text, detect.verdict, null);
+        : await api.explain(flow.text, detect.verdict, null).catch(() => {
+          explainFailed = true;
+          return { reasons: [], sources: [] };
+        });
       if (cancelled.current) return;
       setStage(2);
 
@@ -47,7 +53,7 @@ export default function AnalyzingScreen() {
         id: recordId, createdAt: new Date().toISOString(), text: flow.text, sender: flow.sender,
         method: flow.method, detect, explain,
       }).catch(() => {});
-      update({ detect, explain, recordId });
+      update({ detect, explain, explainFailed, recordId });
 
       if (consent) {
         api.collect({
@@ -80,10 +86,10 @@ export default function AnalyzingScreen() {
   if (error) {
     return (
       <Screen
-        center bottomBorder={false}
-        bottom={<Button variant="ghost" label="처음으로" onPress={() => { cancelled.current = true; router.replace("/"); }} />}
+        center
+        bottom={<Button variant="outline" label="처음으로" onPress={() => { cancelled.current = true; router.replace("/"); }} />}
       >
-        <ErrorView title={error.title} message={error.message} onRetry={run} />
+        <ErrorView title={error.title} message={error.message} kind={error.kind} onRetry={run} />
       </Screen>
     );
   }
@@ -91,15 +97,14 @@ export default function AnalyzingScreen() {
   return (
     <Screen
       center
-      bottomBorder={false}
-      bottom={<Button variant="ghost" label="취소" onPress={() => { cancelled.current = true; router.replace("/"); }} />}
+      bottom={<Button variant="outline" label="취소" onPress={() => { cancelled.current = true; router.replace("/"); }} />}
     >
       <View style={s.ring}>
         <Animated.View style={[s.arc, { transform: [{ rotate }] }]} />
         <Shield size={30} color={C.primary} />
       </View>
       <Text style={s.title}>문자를 살펴보고 있어요</Text>
-      <Text style={s.sub}>보통 몇 초면 끝나요</Text>
+      <Text style={s.sub}>10초 정도 걸릴 수 있어요</Text>
       <View style={s.list}>
         {STEPS.map((label, i) => {
           const st = i < stage ? "done" : i === stage ? "doing" : "todo";
@@ -121,8 +126,8 @@ export default function AnalyzingScreen() {
 }
 
 const s = StyleSheet.create({
-  ring: { width: 84, height: 84, alignItems: "center", justifyContent: "center" },
-  arc: { position: "absolute", width: 84, height: 84, borderRadius: 42, borderWidth: 5, borderColor: C.primarySoft, borderTopColor: C.primary, borderRightColor: C.primary },
+  ring: { width: 84, height: 84, borderRadius: 42, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center" },
+  arc: { position: "absolute", width: 84, height: 84, borderRadius: 42, borderWidth: 3, borderColor: "transparent", borderTopColor: C.primary, borderRightColor: C.primary },
   title: { fontSize: 22, fontWeight: "700", color: C.text, marginTop: 28, letterSpacing: -0.4 },
   sub: { fontSize: 15, color: C.text2, marginTop: 8, textAlign: "center" },
   list: { marginTop: 40, gap: 18 },

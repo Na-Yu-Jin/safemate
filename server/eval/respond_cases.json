@@ -9,20 +9,21 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   1
+  "required": [
+   "stop_interaction"
   ],
-  "required": [],
   "allowed": [
-   "delete_report",
-   "block_number"
+   "kisa_smishing_help"
   ],
+  "forbidden": [],
   "required_calls": [],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": true,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "1: 피해 없음 — 차단만"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움"
   ]
  },
  {
@@ -35,25 +36,31 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   7
-  ],
   "required": [
-   "report_payment"
+   "stop_interaction",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "report_ecrm",
-   "micropay"
+   "kisa_smishing_help"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -66,23 +73,28 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   6
-  ],
   "required": [
-   "stop_payment"
+   "stop_interaction",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report"
+   "kisa_smishing_help",
+   "protect_exposed_finances"
   ],
+  "forbidden": [],
   "required_calls": [
    "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -95,28 +107,35 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   6,
-   7
-  ],
   "required": [
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "report_ecrm",
-   "micropay"
+   "kisa_smishing_help",
+   "protect_exposed_finances"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -129,28 +148,25 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   5
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block"
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "report_financial_loss"
   ],
-  "required_calls": [
-   "112",
-   "118"
-  ],
+  "forbidden": [],
+  "required_calls": [],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -163,32 +179,35 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   5,
-   7
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "protect_exposed_finances",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block",
-   "micropay"
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -201,31 +220,30 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   5,
-   6
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block"
+   "kisa_smishing_help",
+   "register_identity_exposure"
   ],
+  "forbidden": [],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -238,35 +256,37 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block",
-   "micropay"
+   "kisa_smishing_help",
+   "register_identity_exposure"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -279,26 +299,25 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4
-  ],
   "required": [
-   "pd_fss"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer"
+   "kisa_smishing_help",
+   "check_mobile_billing"
   ],
-  "required_calls": [
-   "118"
-  ],
+  "forbidden": [],
+  "required_calls": [],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인"
   ]
  },
  {
@@ -311,32 +330,34 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "report_payment"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "report_ecrm",
-   "micropay"
+   "kisa_smishing_help"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -349,30 +370,32 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4,
-   6
-  ],
   "required": [
-   "pd_fss",
-   "stop_payment"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer"
+   "kisa_smishing_help",
+   "check_mobile_billing",
+   "protect_exposed_finances"
   ],
+  "forbidden": [],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -385,35 +408,38 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   6,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "report_ecrm",
-   "micropay"
+   "kisa_smishing_help",
+   "protect_exposed_finances"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -426,32 +452,28 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4,
-   5
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer"
+   "kisa_smishing_help",
+   "check_mobile_billing",
+   "report_financial_loss"
   ],
-  "required_calls": [
-   "112",
-   "118"
-  ],
+  "forbidden": [],
+  "required_calls": [],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -464,36 +486,37 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   5,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "micropay"
+   "kisa_smishing_help",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -506,35 +529,33 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4,
-   5,
-   6
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer"
+   "kisa_smishing_help",
+   "check_mobile_billing"
   ],
+  "forbidden": [],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -547,39 +568,39 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "micropay"
+   "kisa_smishing_help"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
-   "112",
-   "118"
+   "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -592,30 +613,32 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음"
   ]
  },
  {
@@ -628,35 +651,39 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block",
-   "report_ecrm"
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -669,34 +696,39 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "stop_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -709,38 +741,44 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block",
-   "report_ecrm"
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -753,35 +791,34 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   5
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
-   "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -794,38 +831,41 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   5,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -838,38 +878,40 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   5,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -882,41 +924,45 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -929,34 +975,33 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인"
   ]
  },
  {
@@ -969,39 +1014,39 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
-  "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer",
-   "report_ecrm"
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1014,38 +1059,40 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "stop_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -1058,42 +1105,44 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
-  "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer",
-   "report_ecrm"
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1106,39 +1155,35 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
-   "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -1151,42 +1196,42 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1199,42 +1244,41 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -1247,45 +1291,45 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
-  "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1298,25 +1342,28 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   2
-  ],
   "required": [
-   "scan_app"
+   "stop_interaction",
+   "kisa_smishing_help"
   ],
   "allowed": [
-   "delete_report",
-   "close_page",
-   "micropay"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing"
   ],
+  "forbidden": [],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인"
   ]
  },
  {
@@ -1329,30 +1376,36 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   2,
-   7
-  ],
   "required": [
-   "scan_app",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "close_page",
-   "micropay",
-   "report_ecrm"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1365,29 +1418,34 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   2,
-   6
-  ],
   "required": [
-   "scan_app",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "close_page",
-   "micropay"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing",
+   "protect_exposed_finances"
   ],
+  "forbidden": [],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -1400,33 +1458,40 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   2,
-   6,
-   7
-  ],
   "required": [
-   "scan_app",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "close_page",
-   "micropay",
-   "report_ecrm"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1439,29 +1504,32 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   5
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "report_financial_loss"
   ],
+  "forbidden": [],
   "required_calls": [
-   "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -1474,33 +1542,40 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   5,
-   7
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "protect_exposed_finances",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block",
-   "micropay",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "register_identity_exposure",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1513,32 +1588,36 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   5,
-   6
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing",
+   "register_identity_exposure"
   ],
+  "forbidden": [],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -1551,36 +1630,42 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block",
-   "micropay",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "register_identity_exposure"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1593,27 +1678,31 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4
-  ],
   "required": [
-   "pd_fss"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing"
   ],
+  "forbidden": [],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인"
   ]
  },
  {
@@ -1626,33 +1715,39 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "report_ecrm",
-   "micropay",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1665,31 +1760,37 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4,
-   6
-  ],
   "required": [
-   "pd_fss",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing",
+   "protect_exposed_finances"
   ],
+  "forbidden": [],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -1702,36 +1803,43 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   6,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "report_ecrm",
-   "micropay",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1744,33 +1852,34 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4,
-   5
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing",
+   "report_financial_loss"
   ],
+  "forbidden": [],
   "required_calls": [
-   "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -1783,37 +1892,42 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   5,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "micropay",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1826,36 +1940,38 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4,
-   5,
-   6
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing"
   ],
+  "forbidden": [],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -1868,40 +1984,44 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   4,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "pd_fss",
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer",
-   "micropay",
-   "scan_app"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1914,30 +2034,33 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음"
   ]
  },
  {
@@ -1950,35 +2073,40 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block",
-   "report_ecrm"
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -1991,34 +2119,40 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -2031,38 +2165,45 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block",
-   "report_ecrm"
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2075,35 +2216,35 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   5
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
-   "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -2116,38 +2257,42 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   5,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2160,38 +2305,41 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   5,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -2204,41 +2352,46 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2251,34 +2404,34 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인"
   ]
  },
  {
@@ -2291,39 +2444,40 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
-  "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer",
-   "report_ecrm"
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2336,38 +2490,41 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -2380,42 +2537,45 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
-  "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer",
-   "report_ecrm"
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2428,39 +2588,36 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing",
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
-   "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -2473,42 +2630,43 @@
    "lost_money": "no",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "report_financial_loss"
+  ],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2521,42 +2679,42 @@
    "lost_money": "yes",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5,
-   6
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+   "check_mobile_billing"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -2569,45 +2727,46 @@
    "lost_money": "yes",
    "micropayment_damage": "yes"
   },
-  "tags": [
-   0,
-   3,
-   4,
-   5,
-   6,
-   7
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118",
-   "pd_fss",
-   "card_stop",
-   "report_ecrm",
-   "stop_payment",
-   "report_payment"
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
-  "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "loan_block",
-   "change_pw",
-   "msafer"
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112",
    "118"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 0,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  },
  {
@@ -2620,25 +2779,28 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   2
-  ],
   "required": [
-   "scan_app"
+   "stop_interaction",
+   "kisa_smishing_help"
   ],
   "allowed": [
-   "delete_report",
-   "close_page",
-   "micropay"
+   "check_downloaded_apk",
+   "isolate_device",
+   "remove_malicious_app",
+   "check_mobile_billing"
   ],
+  "forbidden": [],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 1,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "2: 경찰청 — 링크 클릭 시 악성앱 설치 여부 확인"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인"
   ]
  },
  {
@@ -2651,30 +2813,32 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   3
-  ],
   "required": [
-   "remove_app",
-   "lock_accounts",
-   "call_118"
+   "stop_interaction",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "kisa_smishing_help"
   ],
   "allowed": [
-   "delete_report",
-   "airplane",
-   "scan_app",
-   "micropay",
-   "pd_fss",
-   "loan_block"
+   "check_mobile_billing",
+   "register_identity_exposure",
+   "change_exposed_password"
+  ],
+  "forbidden": [
+   "check_downloaded_apk"
   ],
   "required_calls": [
    "118"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 1,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "3: 금융위원회 2024.9 — 악성앱 정보유출 시 본인계좌 일괄 지급정지, 118 상담 / 경찰청 — 악성앱 삭제·소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음"
   ]
  },
  {
@@ -2687,26 +2851,25 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   4
-  ],
   "required": [
-   "pd_fss"
+   "stop_interaction",
+   "register_identity_exposure",
+   "change_exposed_password"
   ],
   "allowed": [
-   "delete_report",
-   "change_pw",
-   "loan_block",
-   "msafer"
+   "kisa_smishing_help",
+   "check_mobile_billing"
   ],
-  "required_calls": [
-   "118"
-  ],
+  "forbidden": [],
+  "required_calls": [],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 1,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "4: 금융감독원 — 개인정보노출자 사고예방시스템 등록"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인"
   ]
  },
  {
@@ -2719,28 +2882,25 @@
    "lost_money": "no",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   5
-  ],
   "required": [
-   "lock_accounts",
-   "card_stop",
-   "report_ecrm"
+   "stop_interaction",
+   "protect_exposed_finances"
   ],
   "allowed": [
-   "delete_report",
-   "pd_fss",
-   "loan_block"
+   "kisa_smishing_help",
+   "register_identity_exposure",
+   "report_financial_loss"
   ],
-  "required_calls": [
-   "112",
-   "118"
-  ],
+  "forbidden": [],
+  "required_calls": [],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": null,
+  "unknown_marks": 1,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "5: 금융위원회 2024.9 — 금융정보 유출 시 본인계좌 일괄 지급정지, 112·ECRM 신고 / 언론 보도 2025.9 — 카드 재발급"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능"
   ]
  },
  {
@@ -2753,23 +2913,28 @@
    "lost_money": "unknown",
    "micropayment_damage": "no"
   },
-  "tags": [
-   0,
-   6
-  ],
   "required": [
-   "stop_payment"
+   "stop_interaction",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief"
   ],
   "allowed": [
-   "delete_report"
+   "kisa_smishing_help",
+   "protect_exposed_finances"
   ],
+  "forbidden": [],
   "required_calls": [
    "112"
   ],
-  "first_step": "stop_payment",
+  "first_step": "report_financial_loss",
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 1,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "6: 금융위원회 2024.9 — 송금 시 112 신고·지급정지"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청"
   ]
  },
  {
@@ -2782,25 +2947,83 @@
    "lost_money": "no",
    "micropayment_damage": "unknown"
   },
-  "tags": [
-   0,
-   7
-  ],
   "required": [
-   "report_payment"
+   "stop_interaction",
+   "prepare_mobile_billing_evidence",
+   "get_police_confirmation",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
   ],
   "allowed": [
-   "delete_report",
-   "report_ecrm",
-   "micropay"
+   "kisa_smishing_help"
+  ],
+  "forbidden": [
+   "check_mobile_billing"
   ],
   "required_calls": [
    "112"
   ],
   "first_step": null,
+  "may_precede_first": [],
+  "first_call": "112",
+  "unknown_marks": 1,
+  "no_damage": false,
   "basis": [
-   "0: 공통 — 문자 삭제·신고",
-   "7: 언론 보도 2025.9 — 카드사·통신사 신고, 소액결제 차단"
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
+  ]
+ },
+ {
+  "id": "u_all",
+  "state": {
+   "clicked_url": "unknown",
+   "installed_app": "unknown",
+   "entered_personal_info": "unknown",
+   "entered_financial_info": "unknown",
+   "lost_money": "unknown",
+   "micropayment_damage": "unknown"
+  },
+  "required": [
+   "stop_interaction",
+   "kisa_smishing_help",
+   "isolate_device",
+   "remove_malicious_app",
+   "protect_exposed_finances",
+   "register_identity_exposure",
+   "change_exposed_password",
+   "report_financial_loss",
+   "get_police_confirmation",
+   "submit_bank_relief",
+   "prepare_mobile_billing_evidence",
+   "dispute_mobile_billing",
+   "report_card_fraud",
+   "submit_card_relief"
+  ],
+  "allowed": [],
+  "forbidden": [
+   "check_downloaded_apk",
+   "check_mobile_billing"
+  ],
+  "required_calls": [
+   "112",
+   "118"
+  ],
+  "first_step": "report_financial_loss",
+  "may_precede_first": [
+   "isolate_device"
+  ],
+  "first_call": "112",
+  "unknown_marks": 6,
+  "no_damage": false,
+  "basis": [
+   "common: kisa_wedding·fsc_call_interception — 의심 링크 재접속·문자 속 번호로 전화 금지, 공식 대표번호로 확인. 보호나라·118 확인은 언제나 도움",
+   "clicked_url: kisa_guide·kisa_wedding — 링크를 눌렀으면 118 상담·스미싱 확인, 내려받은 APK 삭제, 백신 점검, 소액결제 확인",
+   "installed_app: kisa_isolation·kisa_holiday — 비행기 모드로 통신 차단 후 악성 앱 삭제 / fsc_financial_exposure — 악성 앱으로 금융정보 유출 우려 시 금융회사 연락·일괄 지급정지. 이미 설치했으면 'APK 파일만 받았을 때' 절차는 맞지 않음",
+   "entered_personal_info: fsc_warning — 주민등록번호 등 노출 시 개인정보노출자 사고예방시스템 등록 / kisa_password — 입력한 비밀번호 변경 / kisa_wedding — 소액결제 확인",
+   "entered_financial_info: fsc_financial_exposure — 계좌·카드·인증정보 노출 시 금융회사 콜센터에 알리고 본인계좌 일괄 지급정지 문의. 피해가 의심되면 112 지급정지도 가능",
+   "lost_money: fsc_warning·fsc_financial_exposure — 송금 피해는 112 또는 금융회사에 즉시 지급정지 요청 / police_ecrm — 사건사고사실확인원 발급 후 금융회사에 피해구제 신청",
+   "micropayment_damage: kisa_wedding·police_ecrm — 통신사에 소액결제 피해 신고·확인서, 경찰 확인원으로 과금 정정 요청 / bc_card_phishing(금융감독원 소비자경보) — 카드사에 즉시 알려 정지·재발급, 112 신고, 카드사에 보상 신청. 피해가 이미 확인됐으므로 '내역을 확인해 보세요' 절차는 중복"
   ]
  }
 ]
