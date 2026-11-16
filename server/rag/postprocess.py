@@ -4,8 +4,8 @@ import re
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-# 링크·전화번호 포함 여부는 LLM 대신 정규식으로 확정
-URL_RE = re.compile(r"(https?://|www\.|\b[a-z0-9-]+\.(?:com|kr|net|xyz|top|me|to|co|ly|io|pro|sale|es)\b)", re.I)
+# 링크·전화번호 포함 여부는 LLM 대신 정규식으로 확정 (OCR로 깨진 https, 서버 [URL] 치환도 링크로 인식)
+URL_RE = re.compile(r"(\[URL\]|https?|www\.|\b[a-z0-9-]+\.(?:com|kr|net|xyz|top|me|to|co|ly|io|pro|sale|es)\b)", re.I)
 PHONE_RE = re.compile(r"(\b0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}\b|\b1[5-9]\d{2}[-\s]?\d{4}\b)")
 
 # 대응·행동 안내 말투 (/explain은 위험 이유만, 대응 절차는 /respond 담당)
