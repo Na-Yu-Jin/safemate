@@ -38,10 +38,10 @@ export function Screen({ top, bottom, children, center = false, tabs = false, to
   );
 }
 
-export function LogoBar() {
+export function LogoBar({ bg }: { bg?: string } = {}) {
   const router = useRouter();
   return (
-    <View style={[s.topbar, { paddingLeft: 20, paddingRight: 6, gap: 7 }]}>
+    <View style={[s.topbar, { paddingLeft: 20, paddingRight: 6, gap: 7 }, bg ? { backgroundColor: bg } : null]}>
       <Shield size={22} strokeWidth={2.2} color={C.primary} />
       <Text style={[s.logo, { flex: 1, color: C.primary }]}>SafeMate</Text>
       <Pressable style={s.iconBtn} hitSlop={8} onPress={() => router.push("/settings")} accessibilityLabel="앱 정보와 설정">
@@ -52,9 +52,9 @@ export function LogoBar() {
 }
 
 /** 탭 화면(기록·도움받기)의 상단 제목 */
-export function TitleBar({ title, right }: { title: string; right?: React.ReactNode }) {
+export function TitleBar({ title, right, bg }: { title: string; right?: React.ReactNode; bg?: string }) {
   return (
-    <View style={[s.topbar, { paddingLeft: 20, paddingRight: 12 }]}>
+    <View style={[s.topbar, { paddingLeft: 20, paddingRight: 12 }, bg ? { backgroundColor: bg } : null]}>
       <Text style={[s.logo, { flex: 1 }]}>{title}</Text>
       {right}
     </View>
@@ -257,9 +257,10 @@ export function NumDot({ n, tone = "safe" }: { n: number; tone?: Tone }) {
   );
 }
 
-export function Chip({ tone, label, small }: { tone: Tone; label: string; small?: boolean }) {
+export function Chip({ tone, label, small, onTint }: { tone: Tone; label: string; small?: boolean; onTint?: boolean }) {
+  // onTint: 같은 색의 연한 바탕(TintTop) 위에 올릴 때는 흰 바탕으로 (안 그러면 칩이 바탕에 묻힘)
   return (
-    <View style={[s.chip, { backgroundColor: TONE[tone].bg }, small && { paddingVertical: 2, paddingHorizontal: 8 }]}>
+    <View style={[s.chip, { backgroundColor: onTint ? C.white : TONE[tone].bg }, small && { paddingVertical: 2, paddingHorizontal: 8 }]}>
       <Text style={[s.chipText, { color: TONE[tone].fg }, small && { fontSize: 12 }]}>{label}</Text>
     </View>
   );
@@ -296,6 +297,91 @@ export function VerdictHero({ tone, chip, title, level, quote }: { tone: Tone; c
       </View>
       {/* 선으로 끊기지 않게 연한 판정 색 → 흰색 그라데이션 */}
       <View style={[s.heroFade, { backgroundImage: `linear-gradient(to bottom, ${k.bg} 0%, ${C.bg} 100%)` }]} />
+    </View>
+  );
+}
+
+/** 화면 위쪽을 판정 색의 연한 바탕으로 칠하고 아래로 갈수록 흰색으로 잇는다 (대응 안내). VerdictHero 와 같은 방식 */
+// 화면 위쪽 처리 방식 (11/17 유진 선택)
+//   fade  그라데이션: 대응 안내 (판정 화면 VerdictHero 와 같은 느낌)
+//   sheet 단색 바탕 + 아래 흰 영역이 둥근 시트처럼 올라옴: 문자 입력
+//   solid 초록 단색 바탕(경계는 곧은 선), 안의 덩어리는 흰 바탕 + 얇은 선: 도움받기
+//   plain 흰 바탕, 덩어리는 얇은 선으로만 구분: 앱 정보
+export type HeaderStyle = "fade" | "sheet" | "solid" | "plain";
+/** 상태 표시줄·상단 바 뒤 색 */
+export const headerBg = (tone: Tone, variant: HeaderStyle = "fade") => (variant === "plain" ? C.bg : TONE[tone].bg);
+/** 흰 바탕(plain) 화면에서 덩어리를 감싸는 얇은 선 */
+export const lined: ViewStyle = { borderWidth: 1, borderColor: C.line };
+
+export function TintTop({ tone, variant = "fade", children }: { tone: Tone; variant?: HeaderStyle; children: React.ReactNode }) {
+  const k = TONE[tone];
+  if (variant === "plain") return <View style={{ paddingBottom: 24 }}>{children}</View>;
+  if (variant === "solid") return <View style={[s.hero, { paddingBottom: 28, backgroundColor: k.bg }]}>{children}</View>;
+  if (variant === "sheet") {
+    return (
+      <View style={[s.hero, { paddingBottom: 48, backgroundColor: k.bg }]}>
+        {children}
+        <View style={s.sheetCap} />
+      </View>
+    );
+  }
+  return (
+    <View style={[s.hero, { paddingBottom: 56 }]}>
+      <View style={[s.heroSolid, { backgroundColor: k.bg, bottom: 40 }]} />
+      {children}
+      <View style={[s.heroFade, { height: 40, backgroundImage: `linear-gradient(to bottom, ${k.bg} 0%, ${C.bg} 100%)` }]} />
+    </View>
+  );
+}
+
+type StepLike = { id: string; title: string; detail: string; source?: string; url?: string };
+
+/** 대응 절차: 번호를 세로 선으로 이어 순서를 보여 주고, 처음엔 제목만 보인다. 누르면 설명·출처·원문이 펼쳐진다 */
+export function StepTimeline({ steps, start, tone, openFirst = false }: { steps: StepLike[]; start: number; tone: Tone; openFirst?: boolean }) {
+  return (
+    <View>
+      {steps.map((x, i) => (
+        <StepRow key={x.id} step={x} n={start + i} tone={tone} last={i === steps.length - 1} defaultOpen={openFirst && i === 0} />
+      ))}
+    </View>
+  );
+}
+
+function StepRow({ step, n, tone, last, defaultOpen }: { step: StepLike; n: number; tone: Tone; last: boolean; defaultOpen: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const k = TONE[tone];
+  const Chevron = open ? ChevronUp : ChevronDown;
+  return (
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      <View style={s.rail}>
+        <View style={[s.stepDot, { backgroundColor: k.fg }]}><Text style={s.stepDotText}>{n}</Text></View>
+        {!last && <View style={[s.railLine, { backgroundColor: k.bar, opacity: 0.3 }]} />}
+      </View>
+      <View style={{ flex: 1, paddingBottom: last ? 0 : 20 }}>
+        <Pressable
+          onPress={() => setOpen((v) => !v)} hitSlop={6} style={s.stepHead}
+          accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityHint="설명과 출처를 펼치거나 접어요"
+        >
+          <Text style={[t.itemTitle, { flex: 1 }]}>{step.title}</Text>
+          <Chevron size={18} color={C.text3} style={{ marginTop: 3 }} />
+        </Pressable>
+        {open && (
+          <View style={{ marginTop: 6, gap: 10 }}>
+            <Text style={t.itemDetail}>{step.detail}</Text>
+            {(step.source || step.url) && (
+              <View style={s.itemMeta}>
+                {step.source && <Text style={t.src}>출처 · {step.source}</Text>}
+                <View style={{ flex: 1 }} />
+                {step.url && (
+                  <Pressable hitSlop={8} onPress={() => Linking.openURL(step.url!)} accessibilityRole="link">
+                    <Text style={s.go}>원문 보기 ›</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -395,6 +481,12 @@ const s = StyleSheet.create({
   quoteLabel: { fontSize: 12, fontWeight: "700", color: C.text2 },
   quoteText: { fontSize: 14, lineHeight: 22, color: C.text2 },
   itemMeta: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 },
+  rail: { width: 26, alignItems: "center" },
+  sheetCap: { position: "absolute", left: 0, right: 0, bottom: 0, height: 24, backgroundColor: C.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  railLine: { width: 2, flex: 1, borderRadius: 1, marginTop: 4 },
+  stepDot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  stepDotText: { fontSize: 13, fontWeight: "700", color: C.white },
+  stepHead: { flexDirection: "row", alignItems: "flex-start", gap: 8, minHeight: 26, paddingTop: 1 },
   fold: { flexDirection: "row", alignItems: "center", gap: 2 },
   foldText: { fontSize: 12, fontWeight: "500", color: C.text2 },
   go: { fontSize: 12, fontWeight: "700", color: C.primary },

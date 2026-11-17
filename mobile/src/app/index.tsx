@@ -1,10 +1,11 @@
 // 01 문자 입력 / 02 캡처 업로드 · 인식 확인 / 02-1 일부만 읽혔을 때
+// 화면 구성(11/17): 제목과 입력 방식 고르기를 연한 초록 바탕에 두고, 입력칸은 그 위로 올라오는 둥근 흰 시트에. 입력 방식은 두 칸 버튼
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { ClipboardPaste, Image as ImageIcon, ImagePlus, RefreshCw } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { Banner, Button, Hint, LogoBar, Screen, t } from "@/components/ui";
+import { Banner, Button, Hint, LogoBar, Screen, TintTop, headerBg, t } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { SAMPLE_SAFE, SAMPLE_SMISHING, SAMPLE_SUSPICIOUS } from "@/lib/mock";
 import { useFlow } from "@/lib/store";
@@ -65,7 +66,8 @@ export default function InputScreen() {
 
   return (
     <Screen
-      top={<LogoBar />}
+      topColor={headerBg("safe", "sheet")}
+      top={<LogoBar bg={headerBg("safe", "sheet")} />}
       tabs
       bottom={
         <>
@@ -76,27 +78,29 @@ export default function InputScreen() {
         </>
       }
     >
-      <Text style={t.h1}>{"받은 문자가\n의심스러우신가요?"}</Text>
-      <Text style={t.sub}>붙여넣거나 캡처를 올려주시면 확인해 드려요.</Text>
+      <TintTop tone="safe" variant="sheet">
+        <Text style={t.h1}>{"받은 문자가\n의심스러우신가요?"}</Text>
+        <Text style={t.sub}>붙여넣거나 캡처를 올려주시면 확인해 드려요.</Text>
 
-      <View style={s.tabs}>
-        {([["paste", "문자 붙여넣기", ClipboardPaste], ["capture", "캡처 올리기", ImageIcon]] as const).map(([key, label, Icon]) => {
-          const on = tab === key;
-          return (
-            <Pressable key={key} style={s.tab} onPress={() => setTab(key)}>
-              <View style={s.tabLabel}>
-                <Icon size={18} color={on ? C.primary : C.text3} />
+        <View style={s.tabs} accessibilityRole="tablist">
+          {([["paste", "문자 붙여넣기", ClipboardPaste], ["capture", "캡처 올리기", ImageIcon]] as const).map(([key, label, Icon]) => {
+            const on = tab === key;
+            return (
+              <Pressable
+                key={key} style={[s.tab, on && s.tabOn]} onPress={() => setTab(key)}
+                accessibilityRole="tab" accessibilityState={{ selected: on }}
+              >
+                <Icon size={18} color={on ? C.white : C.text2} />
                 <Text style={[s.tabText, on && s.tabTextOn]}>{label}</Text>
-              </View>
-              <View style={[s.tabBar, on && { height: 2, marginTop: -1, backgroundColor: C.primary }]} />
-            </Pressable>
-          );
-        })}
-      </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </TintTop>
 
       {tab === "paste" ? (
         <>
-          <View style={[s.field, { marginTop: 24 }]}>
+          <View style={[s.field, { marginTop: 0 }]}>
             <Text style={t.label}>발신번호 <Text style={s.opt}>(선택)</Text></Text>
             <TextInput style={s.input} placeholder="010-0000-0000 또는 [국제발신]" placeholderTextColor={C.text3} value={sender} onChangeText={setSender} />
           </View>
@@ -175,12 +179,11 @@ export default function InputScreen() {
 }
 
 const s = StyleSheet.create({
-  tabs: { flexDirection: "row", marginTop: 26 },
-  tab: { flex: 1, alignItems: "center", gap: 12, paddingTop: 8 },
-  tabLabel: { flexDirection: "row", alignItems: "center", gap: 6 },
-  tabText: { fontSize: 15, fontWeight: "500", color: C.text3 },
-  tabTextOn: { fontWeight: "700", color: C.text },
-  tabBar: { height: 1, alignSelf: "stretch", backgroundColor: C.line },
+  tabs: { flexDirection: "row", marginTop: 24, padding: 4, gap: 4, borderRadius: 14, backgroundColor: C.white },
+  tab: { flex: 1, height: 44, borderRadius: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  tabOn: { backgroundColor: C.primary },
+  tabText: { fontSize: 15, fontWeight: "500", color: C.text2 },
+  tabTextOn: { fontWeight: "700", color: C.white },
   field: { marginTop: 20, gap: 8 },
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   opt: { fontWeight: "400", color: C.text3 },
@@ -191,10 +194,10 @@ const s = StyleSheet.create({
   helper: { textAlign: "center", fontSize: 12, fontWeight: "500", color: C.text3, marginTop: 6 },
   areaInput: { minHeight: 130, fontSize: 16, lineHeight: 25, color: C.text, textAlignVertical: "top", padding: 0 },
   count: { alignSelf: "flex-end", fontSize: 12, color: C.text3, marginTop: 6 },
-  upload: { marginTop: 24, height: 164, borderWidth: 1.5, borderStyle: "dashed", borderColor: C.line, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 8 },
+  upload: { marginTop: 0, height: 164, borderWidth: 1.5, borderStyle: "dashed", borderColor: C.line, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 8 },
   uploadText: { fontSize: 15, fontWeight: "500", color: C.text2 },
   uploadSub: { fontSize: 13, color: C.text3 },
-  preview: { marginTop: 24, height: 164, borderRadius: 14, backgroundColor: "#F1F3F2", overflow: "hidden" },
+  preview: { marginTop: 0, height: 164, borderRadius: 14, backgroundColor: "#F1F3F2", overflow: "hidden" },
   redo: { position: "absolute", right: 12, bottom: 12, flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line },
   redoText: { fontSize: 12, fontWeight: "500", color: C.text2 },
   reading: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 20 },
