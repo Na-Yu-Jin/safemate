@@ -25,7 +25,7 @@ def test_health(client):
 
 def test_detect_and_explain(client):
     d = client.post("/detect", json={"text": "[한빛택배] 주소 불일치 http://hanbit-dlvr.xyz/k2Rx"}).json()
-    assert d["verdict"] == "smishing"
+    assert d["verdict"] in ("smishing", "suspicious")  # 보류 구간이 있으면 짧은 예시는 '주의 필요'일 수 있다
     e = client.post("/explain", json={"text": "[한빛택배] 주소 불일치 http://hanbit-dlvr.xyz/k2Rx", "verdict": "smishing"}).json()
     ids = {s["id"] for s in e["sources"]}
     for r in e["reasons"]:  # 이유가 가리키는 근거는 응답 안에 있어야 한다

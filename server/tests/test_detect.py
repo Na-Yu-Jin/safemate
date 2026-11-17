@@ -28,9 +28,10 @@ def test_url_before_phone():
 
 
 def test_hold_band_verdicts():
-    band = (0.2, 0.8)  # p > hi 스미싱, lo ≤ p ≤ hi 보류, p < lo 정상
+    band = (0.2, 0.8)  # p ≥ hi 스미싱, lo ≤ p < hi 보류, p < lo 정상
     assert detector.to_response(0.81, band).verdict == "smishing"
-    assert detector.to_response(0.8, band).verdict == "suspicious"
+    assert detector.to_response(0.8, band).verdict == "smishing"
+    assert detector.to_response(0.79, band).verdict == "suspicious"
     assert detector.to_response(0.5, band).verdict == "suspicious"
     assert detector.to_response(0.2, band).verdict == "suspicious"
     assert detector.to_response(0.19, band).verdict == "safe"
@@ -100,3 +101,15 @@ def test_hold_band_file_with_temperature(tmp_path, monkeypatch):
     assert detector._load_band() == ((0.005, 0.99), 1.71)
     f.write_text(json.dumps({"lo": 0.2, "hi": 0.8}), encoding="utf-8")  # temperature 없으면 1
     assert detector._load_band() == ((0.2, 0.8), 1.0)
+
+
+def test_current_hold_band_matches_model_team_doc():
+    """detect/hold_band.json = 태경 3구간 판정 v1: 보정 전 확률 0.0021 / 0.947 이 경계"""
+    import math
+    (lo, hi), t = detector._load_band()
+    assert (lo, hi, t) == (0.05, 0.8, 2.09)
+    raw = lambda p: detector.prob_from_logits(0.0, math.log(p / (1 - p)), temperature=t)  # noqa: E731
+    assert detector.to_response(raw(0.0020), (lo, hi)).verdict == "safe"
+    assert detector.to_response(raw(0.0025), (lo, hi)).verdict == "suspicious"
+    assert detector.to_response(raw(0.94), (lo, hi)).verdict == "suspicious"
+    assert detector.to_response(raw(0.95), (lo, hi)).verdict == "smishing"

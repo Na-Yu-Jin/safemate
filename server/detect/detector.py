@@ -52,14 +52,14 @@ MAX_LEN = 256
 SMISHING_THR = 0.5  # 평가·보고용 임계값 (F1 등). 서비스 판정은 아래 보류 구간을 쓴다.
 
 # ---- 보류(suspicious, 앱의 '주의 필요') 구간: 팀 결정 = 보류 비율 3% ----
-# 점수 p 가  p > hi → smishing,  lo ≤ p ≤ hi → suspicious(보류),  p < lo → safe
+# 점수 p 가  p ≥ hi → smishing,  lo ≤ p < hi → suspicious(보류),  p < lo → safe  (모델팀 문서와 같은 경계)
 # lo·hi 는 valid 예측에서 0.5 에 가장 가까운(모델이 가장 덜 확신한) 3% 를 덮는 범위로 정한다 (test 는 보지 않는다).
 #   python detect/eval/choose_hold_band.py predictions_seed42.csv      → detect/hold_band.json 생성 (작은 파일이라 GitHub에 올려 팀이 같이 쓴다)
 # 우선순위: 환경변수 SAFEMATE_HOLD_LO·SAFEMATE_HOLD_HI  >  detect/hold_band.json  >  (없으면) 보류 없음 + 경고
 #
-# 온도 보정(temperature): 모델팀(채린, 모델 검증 7절)은 확률을 온도 T 로 보정한 뒤 lo·hi 를 골랐다.
+# 온도 보정(temperature): 모델팀은 확률을 온도 T 로 보정한 뒤 lo·hi 를 골랐다 (태경 3구간 판정, 채린 모델 검증 7절).
 # 같은 값을 쓰려면 서버도 같은 T 로 보정해야 하므로 hold_band.json 에 "temperature" 를 함께 적는다 (없으면 1 = 보정 안 함).
-#   예) {"rate": 0.03, "lo": 0.005, "hi": 0.99, "temperature": 1.71, "source": "채린 모델 검증 7절, valid 시드 42"}
+#   지금 값) {"lo": 0.05, "hi": 0.8, "temperature": 2.09} — 태경 3구간 판정 v1 (시드 42)
 HOLD_RATE = 0.03
 HOLD_BAND_FILE = os.environ.get("SAFEMATE_HOLD_BAND", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hold_band.json"))
 
@@ -163,7 +163,7 @@ def to_response(p: float, band: tuple[float, float] | None = None) -> DetectResp
         verdict = "smishing" if p >= SMISHING_THR else "safe"
     else:
         lo, hi = band
-        verdict = "smishing" if p > hi else "suspicious" if p >= lo else "safe"
+        verdict = "smishing" if p >= hi else "suspicious" if p >= lo else "safe"
     level = {"smishing": "high", "suspicious": "medium", "safe": "low"}[verdict]
     return DetectResponse(verdict=verdict, score=round(p, 4), level=level, model=name())
 
