@@ -2,6 +2,8 @@
 // .env 에 EXPO_PUBLIC_USE_SERVER=1 이 있으면 노트북의 FastAPI(포트 8000)를 부르고,
 // 없으면 앱 안의 가짜(mock) 로직이 응답한다. (.env 를 바꾼 뒤에는 npx expo start -c 로 다시 켜기)
 import Constants from "expo-constants";
+import { File, UploadType } from "expo-file-system";
+import { Platform } from "react-native";
 import { SAMPLE_SMISHING, mockDetect, mockExplain, mockRespond } from "./mock";
 import type {
   CollectRequest, CollectResponse, DamageState, DetectResponse, ExplainResponse, FeedbackRequest,
@@ -66,6 +68,37 @@ async function request<T>(path: string, init: RequestInit, timeoutMs: number): P
   return res.json() as Promise<T>;
 }
 
+/** 캡처 사진 업로드 (/ocr, multipart).
+ * 휴대폰에서는 fetch + FormData 로 파일을 보내면 요청이 서버에 닿기 전에 실패해서,
+ * expo-file-system 의 기본 업로드 기능을 쓴다. 웹(브라우저)에서만 FormData 를 쓴다. */
+async function uploadImage(uri: string, mimeType: string, timeoutMs: number): Promise<OcrResponse> {
+  if (Platform.OS === "web") {
+    const form = new FormData();
+    form.append("image", await (await fetch(uri)).blob(), "capture.jpg");
+    return request<OcrResponse>("/ocr", { method: "POST", body: form }, timeoutMs);
+  }
+  const task = new File(uri).createUploadTask(`${API_URL}/ocr`, {
+    uploadType: UploadType.MULTIPART, fieldName: "image", mimeType,
+  });
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; task.cancel(); }, timeoutMs);
+  let r;
+  try {
+    r = await task.uploadAsync();
+  } catch (e) {
+    console.warn("[ocr] 업로드 실패:", (e as Error)?.message ?? e); // Metro 터미널에 진짜 이유가 찍힌다
+    throw new ApiError(timedOut ? "timeout" : "network", timedOut ? "시간 초과" : "연결 실패");
+  } finally {
+    clearTimeout(timer);
+  }
+  if (r.status < 200 || r.status >= 300) {
+    let detail = "";
+    try { detail = JSON.parse(r.body)?.detail ?? ""; } catch { /* 본문 없음 */ }
+    throw new ApiError("server", typeof detail === "string" ? detail : "", r.status);
+  }
+  return JSON.parse(r.body) as OcrResponse;
+}
+
 const post = <T,>(path: string, body: unknown, timeoutMs = 20000) =>
   request<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, timeoutMs);
 
@@ -97,10 +130,7 @@ export const api = {
       await wait(900);
       res = { text: SAMPLE_SMISHING, confidence: 0.92, engine: "mock", sender: "+82 10-4821-7730" };
     } else {
-      const form = new FormData();
-      // React Native에서 파일을 보낼 때는 { uri, name, type } 형태로 넣는다
-      form.append("image", { uri, name: "capture.jpg", type: mimeType } as unknown as Blob);
-      res = await request<OcrResponse>("/ocr", { method: "POST", body: form }, 60000); // CPU OCR은 수십 초 걸릴 수 있다
+      res = await uploadImage(uri, mimeType, 90000); // CPU OCR은 수십 초 걸릴 수 있다 (첫 요청은 글자 모델 다운로드까지)
     }
     if (!res.text.trim()) throw new ApiError("empty", "글자 없음");
     return res;
