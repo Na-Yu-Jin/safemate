@@ -67,11 +67,15 @@ ALL_TLDS = f"{TLDS}|{WORDY_TLDS}"
 def fix_urls(line: str) -> str:
     """밑줄 친 링크를 OCR이 자주 틀리게 읽는 부분을 고친다. 판별에는 도메인이 중요하다.
     예) 'httpllhanbit-dlvr XyzlkZRX' → 'http://hanbit-dlvr.xyz/kZRX'"""
-    if not re.search(rf"https?|www|[a-z0-9-]{{2,}}[\s.,]+({ALL_TLDS})", line, re.I):
+    if not re.search(rf"h[itf]{{2}}ps?|www|[a-z0-9-]{{2,}}[\s.,]+({ALL_TLDS})", line, re.I):
         return line
     # '://' 자리는 최대 2글자만 본다 (3글자까지 보면 'https://lifelong' 의 l 까지 먹어 도메인이 바뀐다)
-    out = re.sub(r"\b(h[tf]{2}ps?)\s*[:;.]?\s*[/\\lI1|]{1,2}\s*", lambda m: m.group(1).lower().replace("f", "t") + "://", line, flags=re.I)
+    # 'http' 의 t 를 i·f 로 읽은 것('hitps'), ':' 를 s 로 읽은 것('httpssll') 도 고친다 (채린님 캡처 11/17)
+    out = re.sub(r"\b(h[itf]{2}ps?)\s*[:;.s]?\s*[/\\lI1|]{1,2}\s*",
+                 lambda m: ("https" if m.group(1).lower().endswith("s") else "http") + "://", line, flags=re.I)
     dot = lambda m: f"{m.group(1)}.{m.group(2).lower()}"  # noqa: E731
+    # 'https://q wooricard.com' → 'https://q.wooricard.com' (서브도메인 뒤 점을 공백으로 읽음. 앞에 https:// 가 있을 때만)
+    out = re.sub(rf"(https?://[a-z0-9]+(?:-[a-z0-9]+)*)[\s,]+(?=[a-z0-9-]+\.(?:{ALL_TLDS})\b)", r"\1.", out, flags=re.I)
     out = re.sub(rf"([a-z0-9-]{{2,}})[\s,]+({TLDS})(?=[lI|/1\s]|$)", dot, out, flags=re.I)
     out = re.sub(rf"([a-z0-9-]{{2,}})[\s,]+({WORDY_TLDS})(?=/|[lI|1](?=[A-Za-z0-9]|$))", dot, out, flags=re.I)
     # 앞에 http:// 나 www. 가 있으면 확실한 링크 → 뒤에 '/' 가 없어도 고친다 ('https://vo la' → 'https://vo.la')
@@ -96,7 +100,9 @@ def join_url_lines(lines: list[str]) -> list[str]:
             # 다음 줄 첫 덩어리가 도메인·경로처럼 보일 때만 (일반 영단어 줄과 섞이지 않게)
             first = line.split(" ")[0]
             if re.search(r"[./]|\d", first) or re.search(r"[./-]$|://$", last):
-                out[-1] = prev + line
+                # 'https://q' / 'wooricard.com/…' 처럼 짧은 서브도메인 뒤 점에서 끊긴 줄은 점을 살려 잇는다 (채린님 캡처)
+                sub_cut = re.fullmatch(r"https?://[a-z0-9]{1,6}", last, re.I) and re.match(rf"[a-z0-9-]+\.(?:{ALL_TLDS})\b", first, re.I)
+                out[-1] = prev + ("." if sub_cut else "") + line
                 continue
         out.append(line)
     return out

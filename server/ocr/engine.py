@@ -2,7 +2,7 @@
 
 엔진은 환경변수 OCR_ENGINE 으로 고른다.
 - easyocr (기본): 노트북 CPU 에서 무료로 돈다. 처음 한 번 한국어 모델(약 100MB)을 자동으로 받는다.
-                  설치: pip install -r requirements-ocr.txt  (server 폴더에서)
+                  설치: pip install -r requirements/ocr.txt  (server 폴더에서)
 - google:         Google Cloud Vision API. API 키가 필요하다 (월 1,000건 무료). GOOGLE_VISION_API_KEY 환경변수.
                   캡처가 구글 서버로 나가므로 쓰면 앱 설정 화면의 '보내는 것' 설명도 바꿔야 한다.
 - mock:           OCR 없이 예시 문자를 돌려준다 (앱 화면만 확인할 때).
@@ -29,7 +29,9 @@ MIN_WIDTH = 900   # 이보다 좁으면(메신저로 받아 줄어든 캡처) 2�
 RETRY_CONF = 0.6  # 이보다 낮은 덩어리는 크게 키우고 대비를 높여 한 번 더 읽고, 더 확신하는 쪽을 쓴다
 
 # 정확도 개선 단계를 켜고 끄는 스위치 (ocr/eval/ocr_batch.py --compare/--ablate 로 같은 사진에서 비교한다)
-DEFAULT_OPTS = {"keep_resolution": True, "dark_invert": True, "retry_low": True, "join_url_lines": True}
+# 기본값은 채린님 실제 캡처 20장 측정(11/16)으로 정했다: keep_resolution·retry_low 를 켜면 링크 정확 4/9 → 2/9,
+# CER 0.134 → 0.158 로 나빠져서 끈다. join_url_lines 는 글자 규칙이라 손해가 없어 켠다. dark_invert 는 다크 분해 전이라 유지.
+DEFAULT_OPTS = {"keep_resolution": False, "dark_invert": True, "retry_low": False, "join_url_lines": True}
 BASELINE_OPTS = {"keep_resolution": False, "dark_invert": False, "retry_low": False, "join_url_lines": False}
 
 
@@ -39,7 +41,7 @@ def _engine_name() -> str:
         try:
             import easyocr  # noqa: F401
         except ImportError:
-            log.warning("easyocr 가 설치되지 않아 OCR을 mock 으로 동작합니다. pip install -r requirements-ocr.txt")
+            log.warning("easyocr 가 설치되지 않아 OCR을 mock 으로 동작합니다. pip install -r requirements/ocr.txt")
             return "mock"
     if name == "google" and not os.environ.get("GOOGLE_VISION_API_KEY"):
         log.warning("GOOGLE_VISION_API_KEY 가 없어 OCR을 mock 으로 동작합니다.")

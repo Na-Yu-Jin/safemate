@@ -13,6 +13,7 @@
 softmax 의 1번(스미싱) 확률, 판정 임계값 0.5.
 """
 import logging
+import math
 import os
 import threading
 
@@ -55,22 +56,29 @@ SMISHING_THR = 0.5  # 평가·보고용 임계값 (F1 등). 서비스 판정은 
 # lo·hi 는 valid 예측에서 0.5 에 가장 가까운(모델이 가장 덜 확신한) 3% 를 덮는 범위로 정한다 (test 는 보지 않는다).
 #   python detect/eval/choose_hold_band.py predictions_seed42.csv      → detect/hold_band.json 생성 (작은 파일이라 GitHub에 올려 팀이 같이 쓴다)
 # 우선순위: 환경변수 SAFEMATE_HOLD_LO·SAFEMATE_HOLD_HI  >  detect/hold_band.json  >  (없으면) 보류 없음 + 경고
+#
+# 온도 보정(temperature): 모델팀(채린, 모델 검증 7절)은 확률을 온도 T 로 보정한 뒤 lo·hi 를 골랐다.
+# 같은 값을 쓰려면 서버도 같은 T 로 보정해야 하므로 hold_band.json 에 "temperature" 를 함께 적는다 (없으면 1 = 보정 안 함).
+#   예) {"rate": 0.03, "lo": 0.005, "hi": 0.99, "temperature": 1.71, "source": "채린 모델 검증 7절, valid 시드 42"}
 HOLD_RATE = 0.03
 HOLD_BAND_FILE = os.environ.get("SAFEMATE_HOLD_BAND", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hold_band.json"))
 
 
-def _load_band() -> tuple[float, float] | None:
+def _load_band() -> tuple[tuple[float, float] | None, float]:
+    """((lo, hi) 또는 None, 온도 T)"""
+    t_env = os.environ.get("SAFEMATE_TEMPERATURE")
     lo, hi = os.environ.get("SAFEMATE_HOLD_LO"), os.environ.get("SAFEMATE_HOLD_HI")
     if lo and hi:
-        return float(lo), float(hi)
+        return (float(lo), float(hi)), float(t_env or 1.0)
     if os.path.exists(HOLD_BAND_FILE):
         import json
-        b = json.load(open(HOLD_BAND_FILE, encoding="utf-8"))
-        return float(b["lo"]), float(b["hi"])
-    return None
+        with open(HOLD_BAND_FILE, encoding="utf-8") as f:
+            b = json.load(f)
+        return (float(b["lo"]), float(b["hi"])), float(t_env or b.get("temperature", 1.0))
+    return None, float(t_env or 1.0)
 
 
-HOLD_BAND = _load_band()
+HOLD_BAND, TEMPERATURE = _load_band()
 
 _lock = threading.Lock()
 _model = None
@@ -122,7 +130,7 @@ def load() -> None:
         if HOLD_BAND is None:
             log.warning("보류 구간(lo, hi)이 없어 '주의 필요' 판정이 나오지 않습니다. detect/eval/choose_hold_band.py 로 detect/hold_band.json 을 만드세요.")
         else:
-            log.info("보류 구간: %.4f ≤ p ≤ %.4f (valid %.0f%%)", HOLD_BAND[0], HOLD_BAND[1], HOLD_RATE * 100)
+            log.info("보류 구간: %.4f ≤ p ≤ %.4f (valid %.0f%%, 온도 T=%.2f)", HOLD_BAND[0], HOLD_BAND[1], HOLD_RATE * 100, TEMPERATURE)
 
 
 def score(text: str) -> float:
@@ -132,12 +140,21 @@ def score(text: str) -> float:
     enc = _tok(preprocess_for_model(text), truncation=True, max_length=MAX_LEN,
                return_tensors="pt", return_token_type_ids=False).to(_device)
     with torch.no_grad():
-        logits = _model(**enc).logits
-    return float(torch.softmax(logits.float(), dim=-1)[0, 1])
+        logits = _model(**enc).logits.float()[0]
+    return prob_from_logits(float(logits[0]), float(logits[1]))
+
+
+def prob_from_logits(safe_logit: float, smishing_logit: float, temperature: float | None = None) -> float:
+    """두 클래스 softmax 의 스미싱(1번) 확률. 온도 T 로 나눠 보정한다 (T=1 이면 보정 안 한 확률과 같음)."""
+    t = TEMPERATURE if temperature is None else temperature
+    z = (smishing_logit - safe_logit) / t
+    return 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
 
 
 def hold_band() -> dict | None:
-    return None if HOLD_BAND is None else {"rate": HOLD_RATE, "lo": HOLD_BAND[0], "hi": HOLD_BAND[1]}
+    if HOLD_BAND is None:
+        return None
+    return {"rate": HOLD_RATE, "lo": HOLD_BAND[0], "hi": HOLD_BAND[1], "temperature": TEMPERATURE}
 
 
 def to_response(p: float, band: tuple[float, float] | None = None) -> DetectResponse:

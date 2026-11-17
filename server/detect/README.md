@@ -20,6 +20,12 @@ server/detect/
 - 모델 파일: 저장소 맨 위 `model/best_model_seed42/` (Git LFS). 다른 모델은 `SAFEMATE_MODEL_DIR` 로 시험.
 - 학습과 같은 설정: 최대 256토큰, `return_token_type_ids=False`, softmax 1번(스미싱) 확률.
 - **보류 3%(팀 결정)**: `hold_band.json` 이 없으면 0.5 기준 두 가지 판정만 합니다.
+- **온도 보정**: 채린님 모델 검증(7절)은 확률을 온도 T 로 보정한 뒤 보류 구간을 골랐습니다. 그 값을 쓸 때는 T 도 같이 적어야
+  서버가 같은 확률로 판정합니다 (`temperature` 가 없으면 1 = 보정 안 함). 서버는 시드 42 모델만 쓰므로 **시드 42의 값**을 넣습니다.
+  ```json
+  {"rate": 0.03, "lo": 0.005, "hi": 0.99, "temperature": 1.71, "source": "채린 모델 검증 7절, valid 시드 42, 보류 3%"}
+  ```
+  (위 lo·hi 는 3시드 평균 예시입니다. 시드 42 값을 받아 바꿔 넣습니다.)
 - 모델 파일이 LFS 안내 파일뿐이거나(→ `git lfs pull`) torch·transformers 가 없으면, 서버는 꺼지지 않고 `common/mock_logic.py` 의 예시 판정으로 돌며 시작 로그에 이유를 남깁니다.
 
 ## 명령 (server 폴더에서)

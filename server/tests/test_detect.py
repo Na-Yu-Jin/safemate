@@ -77,3 +77,26 @@ def test_repo_model_lfs_pointer_falls_back(tmp_path, monkeypatch):
     assert d == "" and "git lfs pull" in why
     (folder / "model.safetensors").write_bytes(b"0" * 20_000)  # 진짜 모델 크기(흉내)
     assert detector._resolve_model_dir() == (str(folder), "")
+
+
+def test_temperature_calibration():
+    """온도 보정: T=1 이면 softmax 와 같고, T>1 이면 확률이 0.5 쪽으로 당겨진다 (순서는 그대로)"""
+    import math
+    p1 = detector.prob_from_logits(-2.0, 3.0, temperature=1.0)
+    assert abs(p1 - 1 / (1 + math.exp(-5))) < 1e-12
+    p2 = detector.prob_from_logits(-2.0, 3.0, temperature=1.71)
+    assert 0.5 < p2 < p1
+    assert detector.prob_from_logits(0.0, -800.0, temperature=1.0) == 0.0  # 큰 값에서도 넘치지 않음
+
+
+def test_hold_band_file_with_temperature(tmp_path, monkeypatch):
+    """hold_band.json 에 temperature 를 적으면 서버가 같은 T 로 보정한다 (채린 모델 검증 7절 방식)"""
+    import json
+    f = tmp_path / "hold_band.json"
+    f.write_text(json.dumps({"rate": 0.03, "lo": 0.005, "hi": 0.99, "temperature": 1.71}), encoding="utf-8")
+    monkeypatch.setattr(detector, "HOLD_BAND_FILE", str(f))
+    monkeypatch.delenv("SAFEMATE_TEMPERATURE", raising=False)
+    monkeypatch.delenv("SAFEMATE_HOLD_LO", raising=False)
+    assert detector._load_band() == ((0.005, 0.99), 1.71)
+    f.write_text(json.dumps({"lo": 0.2, "hi": 0.8}), encoding="utf-8")  # temperature 없으면 1
+    assert detector._load_band() == ((0.2, 0.8), 1.0)

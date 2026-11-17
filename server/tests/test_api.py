@@ -212,7 +212,14 @@ def test_ocr_dark_mode_is_inverted():
     arr = o._load_image(buf.getvalue(), o.DEFAULT_OPTS)
     assert arr.mean() > 200  # 검은 바탕 → 흰 바탕
     small = io.BytesIO(); Image.new("RGB", (500, 900), "white").save(small, "PNG")
-    assert o._load_image(small.getvalue(), o.DEFAULT_OPTS).shape[1] == 1000  # 좁은 캡처는 2배로
+    keep = {**o.DEFAULT_OPTS, "keep_resolution": True}
+    assert o._load_image(small.getvalue(), keep).shape[1] == 1000  # 스위치를 켜면 좁은 캡처는 2배로
+
+
+def test_ocr_default_opts_follow_real_capture_eval():
+    """채린님 실제 캡처 20장(11/16): keep_resolution·retry_low 를 켜면 링크·CER 이 나빠져 기본값은 끈다"""
+    from ocr import engine as o
+    assert o.DEFAULT_OPTS == {"keep_resolution": False, "dark_invert": True, "retry_low": False, "join_url_lines": True}
 
 
 def test_ocr_batch_csv(tmp_path):
@@ -291,6 +298,24 @@ def test_ocr_real_capture_issues():
     # 화면 위쪽 '114' 줄은 지워지지 않고 발신번호로
     r = o.assemble([(500, 100, 40, "114", .9), (72, 700, 50, "고객님 요금 안내", .9)], 2556, "test")
     assert r.sender == "114" and r.text == "고객님 요금 안내"
+
+
+def test_ocr_broken_link_examples_1117():
+    """채린님이 공유한 깨진 링크(11/17, 수정 코드 적용 후 라이트 9건)"""
+    from ocr import cleanup as o
+    # https:// 앞부분 깨짐
+    assert o.fix_urls("httpssllvo.la/OatdzBA") == "https://vo.la/OatdzBA"
+    assert o.fix_urls("hitpsllswrunlusy").startswith("https://")
+    assert o.fix_urls("httpsllfb-melEsKn").startswith("https://")
+    # 서브도메인 뒤에서 갈라짐: 같은 줄(공백) / 다음 줄
+    assert o.fix_urls("https://q wooricard.com/이용대금명세") == "https://q.wooricard.com/이용대금명세"
+    assert o.fix_urls("https://fido kt.com/ktauthRun") == "https://fido.kt.com/ktauthRun"
+    assert o.join_url_lines(["확인 https://q", "wooricard.com/이용"]) == ["확인 https://q.wooricard.com/이용"]
+    assert o.join_url_lines(["https://fido", "kt.com/ktauthRun"]) == ["https://fido.kt.com/ktauthRun"]
+    # 이미 맞는 것·일반 문장은 그대로
+    for ok in ["https://lifelong.inhatc.ac.kr", "http://1004.kr", "https://vo.la/abc", "https 주소 확인", "hips and knees"]:
+        assert o.fix_urls(ok) == ok, ok
+    assert o.join_url_lines(["http://hanbit-", "dlvr.xyz/k2Rx"]) == ["http://hanbit-dlvr.xyz/k2Rx"]
 
 
 def test_ocr_batch_loose_url():
