@@ -7,12 +7,16 @@
 - SAFEMATE_RAG_DEADLINE(선택) /explain 한 번에 쓰는 최대 시간(초). 기본값 25 (앱 대기 30초)
 
 문자 원문·전화번호·URL은 로그에 남기지 않습니다.
+Gemini(외부)로는 개인정보를 가린 문자만 보냅니다 (common/privacy.py, 앱 mask.ts 와 같은 규칙).
+링크·전화번호 포함 여부와 검색(노트북 안에서 실행)은 원문으로 합니다.
 """
 import logging
 import os
 import threading
 import time
 from pathlib import Path
+
+from common.privacy import mask_text
 
 from . import RagUnavailable
 from .postprocess import build_response, merge_sms_info, parse_reasons
@@ -127,10 +131,12 @@ def explain(text, verdict, user_status=None):
     _load()
     stages = map_status_to_stages(user_status)
     situation = describe_situation(user_status)
+    # 외부(Gemini)로 나가는 문자: 전화번호·계좌·이름 등은 가리고, 링크는 도메인만 남김
+    safe_text, _ = mask_text(text)
 
     # 1) 문자 유형 분석 — 실패해도 정규식 결과만으로 계속
     try:
-        llm_line = _ask_llm(TYPE_SYSTEM, text, deadline, max_tokens=100)
+        llm_line = _ask_llm(TYPE_SYSTEM, safe_text, deadline, max_tokens=100)
     except Exception as e:
         log.warning("유형 분석 실패, 정규식만 사용 (%s)", str(e)[:40])
         llm_line = ""
@@ -146,7 +152,7 @@ def explain(text, verdict, user_status=None):
 
     # 3) 위험 이유 생성
     try:
-        raw = _ask_llm(SYSTEM, build_prompt(sms_info, text, verdict, situation, results),
+        raw = _ask_llm(SYSTEM, build_prompt(sms_info, safe_text, verdict, situation, results),
                        deadline, json_mode=True)
     except Exception as e:
         raise RagUnavailable(f"설명 생성 실패: {str(e)[:60]}") from e

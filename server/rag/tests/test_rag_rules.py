@@ -63,3 +63,24 @@ def test_build_response_contract():
     assert ids == {"kisa-2024-01#1"}                     # 인용 안 한 자료는 sources에서 제외
     assert res["sources"][0]["score"] == to_similarity(0.6) == 0.7
     assert build_response([], results) == {"reasons": [], "sources": []}
+
+
+def test_gemini_gets_masked_text(monkeypatch):
+    """Gemini(외부)로 가는 글에는 전화번호·링크 경로·이름이 없어야 하고, 링크/전화 포함 표시는 원문 기준"""
+    from rag import explainer
+
+    sent = []
+    doc = SimpleNamespace(page_content="자료", metadata={"doc_id": "d1", "chunk_no": 0,
+                                                      "기관": "경찰청", "제목": "t", "게시일": "2026"})
+    monkeypatch.setattr(explainer, "_load", lambda: {})
+    monkeypatch.setattr(explainer, "_retrieve", lambda *a, **k: [(doc, 0.2)])
+    monkeypatch.setattr(explainer, "_ask_llm", lambda system, user, *a, **k: sent.append(user) or '{"reasons": []}')
+
+    text = "[국제발신] 김민지님 택배 주소 오류. 010-1234-5678 로 연락 또는 http://bad-site.xyz/a8Kd92 접속"
+    explainer.explain(text, "smishing")
+
+    assert len(sent) == 2
+    for user in sent:
+        assert "010-1234-5678" not in user and "a8Kd92" not in user and "김민지" not in user
+        assert "bad-site.xyz" in user          # 도메인은 판별에 필요해서 남김
+    assert "링크 포함: 예" in sent[1] and "전화번호 포함: 예" in sent[1]

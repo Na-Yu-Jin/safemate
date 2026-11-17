@@ -58,7 +58,9 @@ def test_choose_hold_band_3_percent(tmp_path):
     assert b["lo"] < 0.5 < b["hi"]
 
 
-def test_mock_when_no_model():
+def test_mock_when_no_model(monkeypatch):
+    # 모델을 받은 노트북에서도 "모델이 없을 때"를 흉내 내서 확인한다
+    monkeypatch.setattr(detector, "MODEL_DIR", "")
     assert not detector.enabled()
     assert detector.detect("택배 주소 확인 http://a.kr/x").model == "mock-rule"
 
