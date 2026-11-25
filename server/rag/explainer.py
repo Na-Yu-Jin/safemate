@@ -38,7 +38,7 @@ VERDICTS = {"smishing", "suspicious"}
 
 # 시간 배분 (DEADLINE 안에서)
 CALL_TIMEOUT = 15.0   # Gemini 한 번 호출의 최대 시간(초). 남은 시간이 더 짧으면 남은 시간까지만
-TYPE_BUDGET = 6.0     # 유형 분석에 쓰는 최대 시간. 생성에 쓸 시간을 먼저 남겨 둠
+TYPE_BUDGET = 8.0     # 유형 분석에 쓰는 최대 시간. 생성에 쓸 시간을 먼저 남겨 둠 (6초는 Gemini가 느릴 때 자주 실패)
 MIN_GEN_TIME = 8.0    # 유형 분석 전에 이만큼 남아 있지 않으면 유형 분석을 건너뜀(정규식만 사용)
 RETRY_MIN_TIME = 6.0  # suspicious 빈 배열 재생성은 이만큼 남았을 때만
 
