@@ -145,7 +145,7 @@ def test_no_retry_when_no_signal_or_smishing(monkeypatch):
 
 def test_type_analysis_skipped_when_short_on_time(monkeypatch):
     explainer, sent = _patch_explain(monkeypatch, [REASON])
-    monkeypatch.setattr(explainer, "DEADLINE", 10.0)        # 10 - 유형 6초 < 생성 최소 8초
+    monkeypatch.setattr(explainer, "DEADLINE", 10.0)        # 10 - 유형 8초 < 생성 최소 8초
     res = explainer.explain("택배 주소 확인 http://dlv-chk.xyz", "smishing")
     assert len(sent) == 1 and res["reasons"]
 
