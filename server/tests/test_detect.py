@@ -104,12 +104,12 @@ def test_hold_band_file_with_temperature(tmp_path, monkeypatch):
 
 
 def test_current_hold_band_matches_model_team_doc():
-    """detect/hold_band.json = 태경 3구간 판정 v1: 보정 전 확률 0.0021 / 0.947 이 경계"""
+    """detect/hold_band.json = 태경 3구간 판정 (최종 모델, T 1.71): 보정 전 확률 0.0064 / 0.915 가 경계"""
     import math
     (lo, hi), t = detector._load_band()
-    assert (lo, hi, t) == (0.05, 0.8, 2.09)
+    assert (lo, hi, t) == (0.05, 0.8, 1.71)
     raw = lambda p: detector.prob_from_logits(0.0, math.log(p / (1 - p)), temperature=t)  # noqa: E731
-    assert detector.to_response(raw(0.0020), (lo, hi)).verdict == "safe"
-    assert detector.to_response(raw(0.0025), (lo, hi)).verdict == "suspicious"
-    assert detector.to_response(raw(0.94), (lo, hi)).verdict == "suspicious"
-    assert detector.to_response(raw(0.95), (lo, hi)).verdict == "smishing"
+    assert detector.to_response(raw(0.0060), (lo, hi)).verdict == "safe"
+    assert detector.to_response(raw(0.0070), (lo, hi)).verdict == "suspicious"
+    assert detector.to_response(raw(0.910), (lo, hi)).verdict == "suspicious"
+    assert detector.to_response(raw(0.920), (lo, hi)).verdict == "smishing"

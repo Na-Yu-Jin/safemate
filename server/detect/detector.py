@@ -59,7 +59,7 @@ SMISHING_THR = 0.5  # 평가·보고용 임계값 (F1 등). 서비스 판정은 
 #
 # 온도 보정(temperature): 모델팀은 확률을 온도 T 로 보정한 뒤 lo·hi 를 골랐다 (태경 3구간 판정, 채린 모델 검증 7절).
 # 같은 값을 쓰려면 서버도 같은 T 로 보정해야 하므로 hold_band.json 에 "temperature" 를 함께 적는다 (없으면 1 = 보정 안 함).
-#   지금 값) {"lo": 0.05, "hi": 0.8, "temperature": 2.09} — 태경 3구간 판정 v1 (시드 42)
+#   지금 값) {"lo": 0.05, "hi": 0.8, "temperature": 1.71} — 태경 3구간 판정, 최종 모델(시드 42) 기준
 HOLD_RATE = 0.03
 HOLD_BAND_FILE = os.environ.get("SAFEMATE_HOLD_BAND", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hold_band.json"))
 
