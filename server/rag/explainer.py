@@ -14,13 +14,15 @@ import logging
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 
 from common.privacy import mask_text
 
 from . import RagUnavailable
-from .postprocess import build_response, merge_sms_info, parse_reasons
-from .prompts import SYSTEM, TYPE_SYSTEM, build_prompt
+from .postprocess import build_response, has_link, has_risk_signal, merge_sms_info, parse_reasons
+from .prompts import RETRY_NOTE, SYSTEM, TYPE_SYSTEM, build_prompt
 from .stages import describe_situation, map_status_to_stages
 
 log = logging.getLogger("safemate.rag")
@@ -33,6 +35,14 @@ DEADLINE = float(os.environ.get("SAFEMATE_RAG_DEADLINE", "25"))
 TOP_K = 5          # 검색 개수 = 평가 k (Recall@5)
 K_COMMON = 2       # 질문 후 재호출 때 공통(s0) 자리 수
 VERDICTS = {"smishing", "suspicious"}
+
+# 시간 배분 (DEADLINE 안에서)
+CALL_TIMEOUT = 15.0   # Gemini 한 번 호출의 최대 시간(초). 남은 시간이 더 짧으면 남은 시간까지만
+TYPE_BUDGET = 8.0     # 유형 분석에 쓰는 최대 시간. 생성에 쓸 시간을 먼저 남겨 둠 (6초는 Gemini가 느릴 때 자주 실패)
+MIN_GEN_TIME = 8.0    # 유형 분석 전에 이만큼 남아 있지 않으면 유형 분석을 건너뜀(정규식만 사용)
+RETRY_MIN_TIME = 6.0  # suspicious 빈 배열 재생성은 이만큼 남았을 때만
+
+_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="rag-llm")
 
 
 _lock = threading.Lock()
@@ -74,8 +84,14 @@ def warmup():
     _load()
 
 
+def _remaining(deadline):
+    return deadline - time.time()
+
+
 def _ask_llm(system, user, deadline, json_mode=False, max_tokens=1500, retries=3):
-    """429(사용량 초과)·503(서버 혼잡)이면 남은 시간 안에서 기다렸다 재시도"""
+    """429(사용량 초과)·503(서버 혼잡)이면 남은 시간 안에서 기다렸다 재시도.
+    호출 하나가 deadline을 넘기지 않도록, 매번 '남은 시간'까지만 기다립니다.
+    (시간을 넘기면 응답을 버리고 TimeoutError — 재시도하지 않음)"""
     st = _load()
     types = st["types"]
     cfg = dict(system_instruction=system, max_output_tokens=max(max_tokens, 1024))
@@ -83,10 +99,16 @@ def _ask_llm(system, user, deadline, json_mode=False, max_tokens=1500, retries=3
         cfg["response_mime_type"] = "application/json"
     wait = 2.0
     for i in range(retries + 1):
+        limit = min(CALL_TIMEOUT, _remaining(deadline))
+        if limit <= 0.5:
+            raise TimeoutError("Gemini 호출 시간 부족")
+        fut = _pool.submit(st["client"].models.generate_content,
+                           model=LLM_MODEL, contents=user, config=types.GenerateContentConfig(**cfg))
         try:
-            r = st["client"].models.generate_content(
-                model=LLM_MODEL, contents=user, config=types.GenerateContentConfig(**cfg))
-            return r.text or ""
+            return fut.result(timeout=limit).text or ""
+        except FutureTimeout:
+            fut.cancel()
+            raise TimeoutError(f"Gemini 응답 {limit:.1f}초 초과") from None
         except Exception as e:
             msg = str(e)
             retryable = any(x in msg for x in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "timed out", "Timeout"))
@@ -134,12 +156,16 @@ def explain(text, verdict, user_status=None):
     # 외부(Gemini)로 나가는 문자: 전화번호·계좌·이름 등은 가리고, 링크는 도메인만 남김
     safe_text, _ = mask_text(text)
 
-    # 1) 문자 유형 분석 — 실패해도 정규식 결과만으로 계속
-    try:
-        llm_line = _ask_llm(TYPE_SYSTEM, safe_text, deadline, max_tokens=100)
-    except Exception as e:
-        log.warning("유형 분석 실패, 정규식만 사용 (%s)", str(e)[:40])
-        llm_line = ""
+    # 1) 문자 유형 분석 — 생성에 쓸 시간을 먼저 남기고, 시간이 부족하거나 실패하면 정규식 결과만으로 계속
+    llm_line = ""
+    if _remaining(deadline) - TYPE_BUDGET >= MIN_GEN_TIME:
+        try:
+            llm_line = _ask_llm(TYPE_SYSTEM, safe_text, min(deadline, time.time() + TYPE_BUDGET),
+                                max_tokens=100)
+        except Exception as e:
+            log.warning("유형 분석 실패, 정규식만 사용 (%s)", str(e)[:40])
+    else:
+        log.warning("남은 시간 부족, 유형 분석 건너뜀")
     sms_info = merge_sms_info(llm_line, text)
 
     # 2) 검색
@@ -151,12 +177,24 @@ def explain(text, verdict, user_status=None):
         return {"reasons": [], "sources": []}
 
     # 3) 위험 이유 생성
+    # 문자에 링크가 없고 사용자도 링크를 눌렀다고(예·모르겠어요) 답하지 않았으면, 링크를 이유로 쓴 것은 지어낸 것
+    allow_link = has_link(text) or 2 in stages
+    prompt = build_prompt(sms_info, safe_text, verdict, situation, results)
     try:
-        raw = _ask_llm(SYSTEM, build_prompt(sms_info, safe_text, verdict, situation, results),
-                       deadline, json_mode=True)
+        raw = _ask_llm(SYSTEM, prompt, deadline, json_mode=True)
     except Exception as e:
         raise RagUnavailable(f"설명 생성 실패: {str(e)[:60]}") from e
+    res = build_response(parse_reasons(raw), results, allow_link=allow_link)
 
-    res = build_response(parse_reasons(raw), results)
+    # 4) suspicious인데 링크·전화번호·요구 행동이 있는 문자가 빈 배열이면 한 번만 다시 생성 (규칙 10)
+    if (verdict == "suspicious" and not res["reasons"] and has_risk_signal(sms_info)
+            and _remaining(deadline) >= RETRY_MIN_TIME):
+        try:
+            raw = _ask_llm(SYSTEM, prompt + RETRY_NOTE, deadline, json_mode=True)
+            res = build_response(parse_reasons(raw), results, allow_link=allow_link)
+            log.info("suspicious 빈 배열 재생성: 이유 %d개", len(res["reasons"]))
+        except Exception as e:
+            log.warning("재생성 실패, 첫 결과 사용 (%s)", str(e)[:40])
+
     log.info("explain 완료: 단계 %s, 이유 %d개, %.1f초", stages, len(res["reasons"]), time.time() - t0)
     return res

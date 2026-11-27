@@ -19,6 +19,14 @@ SYSTEM = """당신은 스미싱 의심 문자가 왜 위험한지 설명하는 �
 """
 
 
+# suspicious 문자에 링크·전화번호·요구 행동이 있는데 reasons가 빈 배열로 왔을 때 한 번 더 보낼 때 붙이는 말
+RETRY_NOTE = """
+
+[다시 확인]
+[문자 분석]에 링크·전화번호 또는 요구·유도 행동이 있습니다. 규칙 10에 따라 이 경우 reasons를 빈 배열로 두지 마세요.
+[판정]이 suspicious이므로 단정하지 말고 "~일 수 있습니다"처럼, [자료]에 근거가 있는 위험 이유를 쓰세요. 자료에 근거가 전혀 없을 때만 빈 배열로 두세요."""
+
+
 def build_prompt(sms_info, text, verdict, situation, results):
     """results: [(Document, distance), ...]"""
     blocks = []

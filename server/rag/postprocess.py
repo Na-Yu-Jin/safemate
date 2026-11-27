@@ -8,6 +8,9 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 URL_RE = re.compile(r"(\[URL\]|https?|www\.|\b[a-z0-9-]+\.(?:com|kr|net|xyz|top|me|to|co|ly|io|pro|sale|es)\b)", re.I)
 PHONE_RE = re.compile(r"(\b0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}\b|\b1[5-9]\d{2}[-\s]?\d{4}\b)")
 
+# 이유 문장에서 '링크'를 언급하는지 (문자에 링크가 없는데 링크를 이유로 쓰면 지어낸 것)
+LINK_MENTION_RE = re.compile(r"(링크|URL|단축\s?주소|인터넷\s?주소|웹\s?주소|사이트\s?주소|주소를\s?(누르|클릭))", re.I)
+
 # 대응·행동 안내 말투 (/explain은 위험 이유만, 대응 절차는 /respond 담당)
 ACTION_RE = re.compile(r"(하세요|하십시오|해\s?주세요|하시기\s?바랍니다|하는\s?것이\s?좋|하지\s?마세요|해야\s?합니다|것이\s?안전|말아야\s?합니다)")
 
@@ -25,6 +28,19 @@ def merge_sms_info(llm_line, text):
     if not first:
         first = "유형: 알 수 없음 | 요구·유도 행동: 알 수 없음"
     return f"{first} | {link_phone_flags(text)}"
+
+
+def has_risk_signal(sms_info):
+    """sms_info에 링크·전화번호가 있거나 요구·유도 행동이 있으면 True.
+    프롬프트 규칙 10: 이런 문자는 suspicious여도 reasons를 빈 배열로 두면 안 됨"""
+    info = str(sms_info or "")
+    if "링크 포함: 예" in info or "전화번호 포함: 예" in info:
+        return True
+    m = re.search(r"요구·유도 행동:\s*([^|]*)", info)
+    if not m:
+        return False
+    actions = [a.strip() for a in re.split(r"[,/·]", m.group(1)) if a.strip()]
+    return any(a not in {"없음", "알 수 없음"} for a in actions)
 
 
 def strip_action(text):
@@ -50,10 +66,16 @@ def parse_reasons(raw):
         return []
 
 
-def build_response(raw_reasons, results):
+def has_link(text):
+    return bool(URL_RE.search(str(text or "")))
+
+
+def build_response(raw_reasons, results, allow_link=True):
     """LLM이 인용한 자료 번호 → sources[].id 로 변환.
     - 없는 번호는 버림, 유효한 근거가 하나도 없는 이유는 제외
     - 대응 안내 문장은 제거 (제목이 안내면 이유 전체 제외)
+    - allow_link=False(문자에 링크가 없고 사용자도 링크를 눌렀다고 답하지 않음)면
+      링크를 언급하는 이유는 지어낸 것이므로 제외
     - 모든 reasons[].source_ids 가 sources[].id 에 존재하도록 보장"""
     by_no = {i: (d, s) for i, (d, s) in enumerate(results, 1)}
     reasons = []
@@ -73,6 +95,8 @@ def build_response(raw_reasons, results):
         title = str(r.get("title", "")).strip()
         detail = str(r.get("detail", "")).strip()
         if ACTION_RE.search(title):
+            continue
+        if not allow_link and LINK_MENTION_RE.search(f"{title} {detail}"):
             continue
         detail = strip_action(detail)
         if ids and title and detail:

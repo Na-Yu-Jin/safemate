@@ -84,3 +84,87 @@ def test_gemini_gets_masked_text(monkeypatch):
         assert "010-1234-5678" not in user and "a8Kd92" not in user and "김민지" not in user
         assert "bad-site.xyz" in user          # 도메인은 판별에 필요해서 남김
     assert "링크 포함: 예" in sent[1] and "전화번호 포함: 예" in sent[1]
+
+
+# ---- 2차 개선 (3차 평가 전) ----
+
+def test_link_reason_dropped_when_no_link():
+    """문자에 링크가 없으면 링크를 이유로 쓴 것(지어냄)은 제외 (2차 평가 T16)"""
+    from rag.postprocess import has_link
+    results = [(_doc("kisa-2024-01", 1), 0.6)]
+    raw = [
+        {"title": "링크 클릭 유도", "detail": "악성 앱이 설치될 수 있습니다.", "source_ids": [1]},
+        {"title": "금융기관 사칭", "detail": "대출을 미끼로 개인정보를 요구할 수 있습니다.", "source_ids": [1]},
+    ]
+    kept = build_response(raw, results, allow_link=False)
+    assert [r["title"] for r in kept["reasons"]] == ["금융기관 사칭"]
+    assert len(build_response(raw, results)["reasons"]) == 2      # 기본값은 그대로
+    assert has_link("http://bad.xyz/a") and has_link("[URL] 확인") and not has_link("저금리 대출 가능 1588-0000")
+
+
+def test_risk_signal():
+    from rag.postprocess import has_risk_signal
+    assert has_risk_signal("유형: 택배 | 요구·유도 행동: 없음 | 링크 포함: 예 | 전화번호 포함: 아니오")
+    assert has_risk_signal("유형: 지인·가족 사칭 | 요구·유도 행동: 답장, 송금·상품권 | 링크 포함: 아니오 | 전화번호 포함: 아니오")
+    assert not has_risk_signal("유형: 기타 | 요구·유도 행동: 없음 | 링크 포함: 아니오 | 전화번호 포함: 아니오")
+    assert not has_risk_signal("유형: 알 수 없음 | 요구·유도 행동: 알 수 없음 | 링크 포함: 아니오 | 전화번호 포함: 아니오")
+
+
+def _patch_explain(monkeypatch, replies):
+    from rag import explainer
+    sent = []
+    doc = SimpleNamespace(page_content="자료", metadata={"doc_id": "d1", "chunk_no": 0,
+                                                      "기관": "경찰청", "제목": "t", "게시일": "2026"})
+    it = iter(replies)
+    monkeypatch.setattr(explainer, "_load", lambda: {})
+    monkeypatch.setattr(explainer, "_retrieve", lambda *a, **k: [(doc, 0.2)])
+    monkeypatch.setattr(explainer, "_ask_llm", lambda system, user, *a, **k: sent.append(user) or next(it))
+    return explainer, sent
+
+
+REASON = '{"reasons": [{"title": "택배 사칭 가능성", "detail": "택배를 사칭할 수 있습니다.", "source_ids": [1]}]}'
+
+
+def test_suspicious_empty_retried_once(monkeypatch):
+    """suspicious + 링크 있음 + 빈 배열이면 한 번 더 생성 (2차 평가 S01·S02)"""
+    explainer, sent = _patch_explain(monkeypatch, ["유형: 택배 | 요구·유도 행동: 링크 클릭",
+                                                   '{"reasons": []}', REASON])
+    res = explainer.explain("택배 주소 확인 http://dlv-chk.xyz", "suspicious")
+    assert len(sent) == 3 and "[다시 확인]" in sent[2]
+    assert [r["title"] for r in res["reasons"]] == ["택배 사칭 가능성"]
+
+
+def test_no_retry_when_no_signal_or_smishing(monkeypatch):
+    explainer, sent = _patch_explain(monkeypatch, ["유형: 기타 | 요구·유도 행동: 없음", '{"reasons": []}'])
+    assert explainer.explain("오늘 회의 3시로 변경됐습니다", "suspicious") == {"reasons": [], "sources": []}
+    assert len(sent) == 2                                    # 요구가 없는 문자는 빈 배열이 정답
+    explainer, sent = _patch_explain(monkeypatch, ["유형: 택배 | 요구·유도 행동: 링크 클릭", '{"reasons": []}'])
+    explainer.explain("택배 주소 확인 http://dlv-chk.xyz", "smishing")
+    assert len(sent) == 2                                    # 재생성은 suspicious만
+
+
+def test_type_analysis_skipped_when_short_on_time(monkeypatch):
+    explainer, sent = _patch_explain(monkeypatch, [REASON])
+    monkeypatch.setattr(explainer, "DEADLINE", 10.0)        # 10 - 유형 8초 < 생성 최소 8초
+    res = explainer.explain("택배 주소 확인 http://dlv-chk.xyz", "smishing")
+    assert len(sent) == 1 and res["reasons"]
+
+
+def test_ask_llm_stops_at_deadline(monkeypatch):
+    """Gemini가 늦게 응답해도 남은 시간에서 끊음 (2차 평가 최대 47.5초)"""
+    import time as _t
+    from rag import explainer
+
+    def slow(**kw):
+        _t.sleep(3)
+        return SimpleNamespace(text="늦은 응답")
+    fake = {"client": SimpleNamespace(models=SimpleNamespace(generate_content=slow)),
+            "types": SimpleNamespace(GenerateContentConfig=lambda **kw: kw)}
+    monkeypatch.setattr(explainer, "_load", lambda: fake)
+    t0 = _t.time()
+    try:
+        explainer._ask_llm("s", "u", _t.time() + 1.0)
+        assert False, "TimeoutError가 나야 함"
+    except TimeoutError:
+        pass
+    assert _t.time() - t0 < 1.5
