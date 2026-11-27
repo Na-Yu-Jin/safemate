@@ -1,9 +1,10 @@
 // 15 앱 정보 · 서비스 개선 참여(데이터 동의) · 기록 관리 / 16 참여 동의 확인(시스템 알림창)
 // 화면 구성(11/17): 흰 바탕에 앱 이름·버전과 참여 스위치(얇은 선 덩어리). "보내는 것·안 보내는 것·예시"는 눌러야 펼쳐진다
 import { useFocusEffect } from "expo-router";
-import { Check, ChevronDown, ChevronUp, Shield, X } from "lucide-react-native";
+import { Check, ChevronDown, ChevronUp, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Logo } from "@/components/logo";
 import { BackBar, Divider, Note, Screen, TintTop, lined, t } from "@/components/ui";
 import { APP_VERSION, USE_SERVER, api } from "@/lib/api";
 import DB from "@/lib/response_procedures.json";
@@ -46,7 +47,7 @@ export default function SettingsScreen() {
     <Screen top={<BackBar title="앱 정보" />}>
       <TintTop tone="safe" variant="plain">
         <View style={s.appRow}>
-          <View style={s.appBadge}><Shield size={22} color={C.white} /></View>
+          <View style={s.appBadge}><Logo size={26} color={C.white} check={C.primary} /></View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={s.appName}>SafeMate</Text>
             <Text style={s.appMeta}>버전 {APP_VERSION} · {modelText}</Text>

@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from "expo-router";
 import {
   AlertTriangle, ArrowLeft, ChevronDown, ChevronRight, ChevronUp, CircleAlert, Clock, FileText, ImageOff, Info,
-  LifeBuoy, Phone, RefreshCw, ScanText, SearchX, Settings, Shield, ShieldAlert, ShieldCheck, ShieldQuestion, WifiOff,
+  LifeBuoy, Phone, RefreshCw, ScanText, SearchX, Settings, ShieldAlert, ShieldCheck, ShieldQuestion, WifiOff,
   type LucideIcon,
 } from "lucide-react-native";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import {
   type PressableProps, type StyleProp, type ViewStyle,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Logo } from "@/components/logo";
 import { BAR_SHADOW, C, TONE, type Tone } from "@/lib/theme";
 import type { Level, Source } from "@/lib/types";
 
@@ -42,7 +43,7 @@ export function LogoBar({ bg }: { bg?: string } = {}) {
   const router = useRouter();
   return (
     <View style={[s.topbar, { paddingLeft: 20, paddingRight: 6, gap: 7 }, bg ? { backgroundColor: bg } : null]}>
-      <Shield size={22} strokeWidth={2.2} color={C.primary} />
+      <Logo size={24} check={bg ?? C.bg} />
       <Text style={[s.logo, { flex: 1, color: C.primary }]}>SafeMate</Text>
       <Pressable style={s.iconBtn} hitSlop={8} onPress={() => router.push("/settings")} accessibilityLabel="앱 정보와 설정">
         <Settings size={22} color={C.text2} />
