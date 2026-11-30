@@ -1,3 +1,22 @@
+<!-- branch-contrib:start -->
+> **`yujin` 브랜치는 나유진의 작업 브랜치입니다.** 팀 통합본과 실행 방법은 [`main` 브랜치](https://github.com/Na-Yu-Jin/safemate/tree/main)에 있습니다.
+
+## 나유진이 한 일
+
+담당: 앱·서버·OCR 구현, 모듈 통합, API 명세와 자동 테스트
+
+| 구분 | 한 일 | 근거·산출물 |
+| --- | --- | --- |
+| 앱 설계·구현 | 피그마 화면 설계, React Native(Expo) 앱 전 화면과 오류·예외 상태 구현, 예시 응답(mock)과 실제 서버 전환 구조 | `mobile/`(화면 파일 10개), 피그마·SVG 최종 화면(화면 23개), 아이폰(Expo Go) 실행 확인 |
+| 서버·API 명세 | FastAPI 서버, API 9개의 요청·응답 형식 정의, 개인정보 가리기와 동의 기반 데이터 수집 | `server/main.py`, `schemas.py`, `server/common/`, `docs/SETUP.md`(API 명세·실행 방법), 서버 자동 테스트 46개 |
+| OCR 모듈 | 캡처 읽기(EasyOCR)와 정리 규칙(화면 글자 제거, 발신번호 분리, 깨진 링크 복구) 개발, 옵션별 비교 구조와 평가 도구 작성 | `server/ocr/`(`engine.py`, `cleanup.py`), 평가 도구 `ocr/eval/ocr_batch.py`, `make_synthetic_caps.py`. 실제 캡처 20장 기준 화면 전체 글자 오류율(CER) 0.457 → 0.139(다크), 0.261 → 0.134(라이트), 측정은 채린 |
+| 팀 모듈 통합 | 탐지 모델·RAG·대응 절차 DB를 서버에 연결, 3구간 판정 적용, 외부 LLM 전송 전 개인정보 가리기 추가, 아이폰 실기기 연동 오류 수정, GitHub 저장소·브랜치·PR 관리 | `server/detect/detector.py`, `hold_band.json`, `/health`의 연결 엔진 표시, main 병합(PR) 기록 |
+| 평가 지원 | 대응 안내 정답표 작성(DB 작성자와 분리), 원문 판정과 캡처 판정을 비교하는 파이프라인 평가 스크립트 작성, 전처리 단계 데이터 누수 점검 | `server/respond/eval/` 정답표 71개 사례(통과), `server/ocr/eval/eval_pipeline.py`, 중복 제거 전후 비교(제거 전에는 평가 데이터의 26%가 학습 데이터와 겹침) |
+| 웹 시연 배포 | 같은 앱 코드를 웹으로 내보내 배포하고 노트북 서버를 임시 공개 주소로 연결 | https://safemate-ten.vercel.app, `npm run deploy` |
+<!-- branch-contrib:end -->
+
+---
+
 # SafeMate · ALT팀
 
 의심 문자를 넣으면 스미싱인지 판정하고, 근거와 피해 상황별 대응 방법을 알려 주는 앱입니다.
