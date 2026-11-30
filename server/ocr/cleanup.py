@@ -3,6 +3,7 @@
   1) 확신이 너무 낮은 덩어리 버리기 (MIN_CONF)
   2) 같은 높이의 덩어리를 한 줄로 묶기
   3) 상태 표시줄·메신저 UI 글자(시간, 배터리, '문자 메시지') 버리기
+     (OCR 이 틀리게 읽은 것도: '문자 어시지 SMS', '2024년 11원 1일 오후 8,47' — 실제 캡처 100장 평가 11/30)
   4) 화면 위쪽 발신번호 줄(전화번호, '114' 같은 대표번호, iMessage 이메일)은 발신번호로 따로 빼기
   5) 링크를 OCR 이 자주 틀리는 부분 고치기 (fix_urls)
   6) 줄 끝에서 잘린 링크 이어 붙이기 (join_url_lines)
@@ -24,15 +25,56 @@ NOISE = [
     re.compile(r"^\d{1,3}$"),                                                      # 상태 표시줄 숫자 (배터리 등)
     re.compile(r"^(LTE|5G|4G|KT|SKT|LG\s?U\+)?\s?\d{1,3}\s?%$", re.I),
     re.compile(r"^(LTE|5G|4G|KT|SKT|LG\s?U\+)$", re.I),
-    re.compile(r"^((문자|텍스트)\s?메시지|iMessage)(\s*[·•・.]?\s*(SMS|MMS))?$", re.I),       # 문자 메시지 · SMS
+    re.compile(r"^((문자|텍스트)\s?메시지|iMessage)(\s*[·•・.]?\s*(SMS|MMS|RCS))?$", re.I),   # 문자 메시지 · SMS
     re.compile(r"^(메시지|메시지 입력|채팅|SMS|MMS)$", re.I),
 ]
 STATUS_TOKEN = re.compile(r"^(\d{1,2}[:;.]\d{2}|\d{1,3}%|LTE|5G|4G|KT|SKT|LG|U\+|Wi-?Fi)$", re.I)
+
+# OCR 이 화면 글자를 틀리게 읽으면 위 규칙을 빠져나가 문자 내용에 섞인다 (실제 캡처 100장 평가, 11/30).
+#   '문자 메시지 · SMS'        → '문자 어시지 SMS', '모자 메시지 . SMS', '문자 메시지 SMVS', '문자 메시지 SMS 0'
+#   '2024년 11월 1일 오후 8:47' → '2024년 11원 1일 오후 8,47', '2023년 101 5입 오전 11.54', '11원 9일 (원) 오후 720'
+# 섞인 글자만으로 판정 점수가 크게 올라갔으므로(같은 문자 0.02 → 0.98), 글자가 조금 달라도 같은 줄로 알아본다.
+_LABEL = "문자메시지"
+_LABEL_TAIL = re.compile(r"^[A-Za-z0-9]{2,5}$")                       # SMS · MMS · RCS 와 그 오독(SMVS 등)
+_TIME_TAIL = r"[오모][가-힣\d]\s?\d{1,2}\s?[:;.,*]?\s?\d{2,3}$"        # 오후 8:47 · 오무 5,57 · 오후 720
+FUZZY_DATETIME = [
+    re.compile(rf"^(19|20)\d{{2}}\s?년\s?[\d가-힣\s]{{2,12}}(\(.\)\s?)?{_TIME_TAIL}"),   # 연도로 시작하는 날짜 구분선
+    re.compile(rf"^\d{{1,2}}\s?[가-힣]\s?\d{{1,2}}\s?[가-힣]\s?\(.\)\s?{_TIME_TAIL}"),  # 11원 9일 (원) 오후 720
+    re.compile(rf"^\(?(오늘|어제)\)?\s?{_TIME_TAIL}"),                                  # (오늘) 오전 12:37
+]
+_NO_TEXT = re.compile(r"^[^0-9A-Za-z가-힣]+$")                         # '< (' 처럼 글자·숫자가 하나도 없는 줄 (뒤로 가기 화살표 등)
+# 틀리게 읽힌 상태 표시줄: '2:15B 78', '2:12[ LTE 79', '"II 56 7', '5G (9'. 캡처의 첫 줄일 때만 본다 (is_status_bar).
+_BAR_TIME = re.compile(r"^\d{1,2}[:;.,]\d{2}.?$")                      # 2:15 · 2.06B · 2:12[
+_BAR_NET = re.compile(r"^(LTE|5G|56|4G|3G|KT|SKT|LG|U\+|Wi-?Fi)$", re.I)  # 56 = 5G 를 틀리게 읽은 것
+_BAR_ETC = re.compile(r"^(\(?[0-9A-Z]{1,3}\)?%?|[\"'|Il.;:]{1,4})$")     # 배터리 숫자 '78' '(9', 신호 막대 '"II'
+
+
+def is_status_bar(line: str) -> bool:
+    """캡처 첫 줄이 상태 표시줄(시계·통신사·배터리)을 읽은 것이면 True. 글자가 틀려도 모양으로 알아본다."""
+    tokens = line.split()
+    if not 1 <= len(tokens) <= 5:
+        return False
+    if not any(_BAR_TIME.match(t) or _BAR_NET.match(t) for t in tokens):
+        return False
+    return all(_BAR_TIME.match(t) or _BAR_NET.match(t) or _BAR_ETC.match(t) for t in tokens)
+
+
+def is_label(line: str) -> bool:
+    """'문자 메시지 · SMS' 를 틀리게 읽은 줄이면 True (한글 5자 중 3자 이상이 제자리에 있고, 뒤가 SMS 류일 때)"""
+    parts = re.sub(r"[·•・.,]", " ", line).split()
+    hangul = "".join(p for p in parts if re.fullmatch(r"[가-힣]+", p))
+    rest = [p for p in parts if not re.fullmatch(r"[가-힣]+", p)]
+    if len(hangul) != 5 or sum(a == b for a, b in zip(hangul, _LABEL)) < 3:
+        return False
+    # 뒤에 붙는 것은 SMS 류 하나, 그리고 입력창의 마이크 아이콘을 읽은 한 글자('0')까지
+    return 1 <= len(rest) <= 2 and bool(_LABEL_TAIL.match(rest[0])) and all(len(p) <= 5 for p in rest)
 
 
 def is_noise(line: str) -> bool:
     """시간·배터리·통신사 표시만 있는 상태 표시줄이나 메신저 UI 글자면 True"""
     if any(p.match(line) for p in NOISE):
+        return True
+    if _NO_TEXT.match(line) or is_label(line) or any(p.match(line) for p in FUZZY_DATETIME):
         return True
     tokens = line.split()
     return bool(tokens) and all(STATUS_TOKEN.match(t) for t in tokens)
@@ -142,9 +184,15 @@ def assemble(boxes: list[tuple[float, float, float, str, float]], height: float,
         text = " ".join(b[3].strip() for b in line).strip()
         if not text:
             continue
+        if not lines and sender is None and is_status_bar(text):
+            seen_status = True   # 캡처 첫 줄의 상태 표시줄(시계·통신사·배터리)은 '2.07B 81' 처럼 틀리게 읽혀도 모양으로 지운다
+            continue
         header = full_screen or (seen_status and not lines)  # 잘라 낸 캡처라도 상태 표시줄 바로 밑이면 발신자 줄
-        if sender is None and header and line[0][1] < height * 0.25 and (s := sender_from(text)):
-            sender = s  # 노이즈 검사보다 먼저 ('114' 가 상태 표시줄 숫자로 지워지지 않게)
+        if header and (sender is None or not lines) and line[0][1] < height * 0.25 and (s := sender_from(text)):
+            # 노이즈 검사보다 먼저 ('114' 가 상태 표시줄 숫자로 지워지지 않게). 화면 위쪽 번호 줄은 본문에 넣지 않는다.
+            # 뒤로 가기 배지 숫자를 먼저 발신번호로 잡았더라도 더 긴 번호가 나오면 그쪽이 발신번호다.
+            if sender is None or len(re.sub(r"\D", "", s)) > len(re.sub(r"\D", "", sender)):
+                sender = s
             continue
         if is_noise(text):
             seen_status = True

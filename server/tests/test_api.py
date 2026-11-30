@@ -311,3 +311,24 @@ def test_ocr_cropped_capture_keeps_number_line():
     full = o.assemble([(500, 300, 40, "1588-0000 >", .9), (72, 900, 50, "위 번호로 연락 주세요", .9)],
                       height=2556, width=1179, engine="test")
     assert full.sender == "1588-0000" and full.text == "위 번호로 연락 주세요"
+
+
+def test_ocr_misread_screen_text_1130():
+    """실제 캡처 100장 평가(11/30): 틀리게 읽힌 화면 글자가 문자 내용에 섞여 판정 점수를 올렸다 (같은 문자 0.02 → 0.98)"""
+    from ocr import cleanup as o
+    for noise in ["문자 어시지 . SMS", "모자 메시지 . SMS", "문자 메시지 RCS", "문자 메시지 SMVS", "문자 메시지 SMS 0",
+                  "2024년 11원 1일 오후 8,47", "2023년 101 5입 오전 11.54", "11원 9일 (원) 오후 720", "(오늘) 오전 12:37", "< ("]:
+        assert o.is_noise(noise), noise
+    for body in ["[Web발신]", "2026년 12/25까지", "문자 메시지 100건 무료", "070-7893-3536", "5G 요금제 안내"]:
+        assert not o.is_noise(body), body
+    for bar in ["2:15B 78", "2.07B 81", "2:12[ LTE 79", '"II 56 7', "5G (9", "LTE 79"]:
+        assert o.is_status_bar(bar), bar
+    assert not o.is_status_bar("[Web발신]") and not o.is_status_bar("12:30 회의")
+    # 아래가 잘려 폰 비율이 아닌 캡처도: 첫 줄 상태 표시줄 → 발신번호 → 화면 글자를 거르고 본문만 남긴다
+    boxes = [(60, 30, 30, "2:15B 78", .9), (60, 166, 30, "+82 1544-2514", .9), (60, 222, 20, "문자 어시지 . SMS", .9),
+             (60, 256, 20, "8원 21일 (금) 오후 1.46", .9), (60, 300, 30, "[Web발신]", .9), (60, 340, 30, "적립금 1천원 사용하세요", .9)]
+    r = o.assemble(boxes, 960, "test", width=548)
+    assert r.sender == "+82 1544-2514" and r.text == "[Web발신]\n적립금 1천원 사용하세요"
+    # 말풍선만 자른 캡처의 본문은 그대로 둔다
+    r = o.assemble([(20, 20, 30, "[Web발신]", .9), (20, 60, 30, "소액투자 방법!", .9)], 100, "test", width=443)
+    assert r.sender is None and r.text == "[Web발신]\n소액투자 방법!"
