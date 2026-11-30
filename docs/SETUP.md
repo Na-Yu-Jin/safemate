@@ -210,10 +210,11 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 - 요청 `text` 는 1~1000자, **마스킹 전 원문**입니다. 모델은 URL을 `[URL]`, 전화번호를 `[PHONE]` 으로 바꾼 데이터로 학습했으므로, `/detect` 안에서 학습 때와 같은 규칙의 `mask_text(text) -> str` 로 전처리한 뒤 추론합니다.
   ⚠ 태경님 `predict.py` 주석은 "전처리 없이 그대로" 넣으라고 되어 있어 확인이 필요합니다. 서버 점수가 노트북 예측(`predictions_seed42.csv`)과 같은지로 확인합니다.
-- `score` 는 0~1 스미싱 확률입니다. 판정은 **보류 비율 3%(팀 결정)** 구간 lo·hi 로 나눕니다:
-  `score > hi` → `smishing`(high), `lo ≤ score ≤ hi` → `suspicious`(medium, 앱 "주의 필요" = 판단 보류), `score < lo` → `safe`(low).
-  lo·hi 는 모델팀이 valid 예측에서 0.5 에 가장 가까운 3% 를 덮는 범위로 정합니다 (test 는 보지 않음):
-  `python detect/eval/choose_hold_band.py predictions_seed42.csv` → `server/detect/hold_band.json` (GitHub에 올림). 이 파일이 없으면 0.5 기준 두 가지 판정만 합니다.
+- `score` 는 0~1 스미싱 확률이며, 모델 출력을 온도 T 로 보정한 값입니다. 판정은 `server/detect/hold_band.json` 의 구간 lo·hi 로 나눕니다:
+  `score ≥ hi` → `smishing`(high), `lo ≤ score < hi` → `suspicious`(medium, 앱 "주의 필요" = 판단 보류), `score < lo` → `safe`(low).
+  지금 값은 **lo 0.05 / hi 0.8, T = 1.71** 입니다 (시드 42 모델 기준. 비용 가정 놓침 20 : 오경고 5 : 확인 수고 1 에서 정함. 자세한 내용은 `server/detect/README.md`).
+  lo·hi 와 T 는 한 묶음이라 모델을 바꾸면 함께 다시 구해 `hold_band.json` 만 바꿉니다. 이 파일이 없으면 0.5 기준 두 가지 판정만 합니다.
+  (초기에는 valid 예측에서 보류 비율 3% 를 덮는 구간을 고르는 방식이었고, 그 도구가 `detect/eval/choose_hold_band.py` 입니다. 지금 실행하면 `hold_band.json` 을 덮어쓰니 주의합니다.)
 - `model` 값은 `모델번호-구성-시드` 로 고정합니다. 지금 서빙: `m4b-klue-roberta-s42`. `/collect` 에도 그대로 저장되어 모델별 평가에 씁니다 (64자 이하).
 - **모델 파일**: 태경님이 저장소 `model/best_model_seed42/` 에 **Git LFS** 로 올렸습니다 (`model.safetensors` 442MB). 서버가 이 폴더를 자동으로 씁니다.
   ```powershell

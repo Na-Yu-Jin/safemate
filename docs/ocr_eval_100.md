@@ -1,7 +1,7 @@
 # SafeMate OCR 재측정 요약 (실제 문자 캡처 100장)
 
 - 작성일: 2026-11-27
-- 대상: EasyOCR, `server/ocr/eval/ocr_batch.py --compare`, 채점은 `server/eval/ocr_score.py` (둘 다 코드는 수정하지 않았다)
+- 대상: EasyOCR, `server/ocr/eval/ocr_batch.py --compare`, 채점은 `server/ocr/eval/ocr_score.py` (둘 다 코드는 수정하지 않았다)
 - 이 문서에는 문자 원문, 캡처, 정답 파일을 넣지 않았다. 요약 수치만 적는다.
 - 같은 100장을 입력 방식 두 가지로 측정했다: (A) 캡처 전체 화면, (B) 문자 말풍선만 잘라 넣은 입력.
 
@@ -67,7 +67,7 @@
 set OCR_ENGINE=easyocr
 set PYTHONUTF8=1
 python ocr\eval\ocr_batch.py <캡처폴더> --answers <정답.csv> --out <출력경로> --compare
-python eval\ocr_score.py <출력경로_full.csv>
+python ocr\eval\ocr_score.py <출력경로_full.csv>
 ```
 
 캡처와 정답 파일은 레포에 올리지 않는다.

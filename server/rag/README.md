@@ -43,28 +43,12 @@ $env:GOOGLE_API_KEY = "받은 키"
 
 ## 서버 연결 (`server/main.py`)
 
-`main.py` 의 `/explain` TODO 자리에 아래만 넣으면 됩니다. 요청·응답 형식은 `schemas.py` 의 `ExplainRequest` / `ExplainResponse` 그대로이고, `user_status`(`UserStatus` 모델)도 그대로 넘기면 됩니다.
+연결은 끝났습니다. 요청·응답 형식은 `schemas.py` 의 `ExplainRequest` / `ExplainResponse` 그대로입니다.
 
-```python
-from fastapi import HTTPException
-from rag import explain as rag_explain, warmup as rag_warmup, RagUnavailable
-
-@app.on_event("startup")
-def _rag_startup():
-    try:
-        rag_warmup()          # bge-m3·DB를 미리 불러와 첫 요청이 느려지지 않게
-    except RagUnavailable as e:
-        print("RAG 준비 실패:", e)   # 서버는 계속 켜짐. /explain만 503
-
-@app.post("/explain", response_model=ExplainResponse)
-def explain_endpoint(req: ExplainRequest):      # async 말고 def (무거운 작업이라 스레드에서 실행)
-    try:
-        return rag_explain(req.text, req.verdict, req.user_status)
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-    except RagUnavailable as e:
-        raise HTTPException(status_code=503, detail=str(e))
-```
+- 서버가 시작할 때(`lifespan`) `rag.warmup()` 으로 bge-m3 와 검색 DB 를 미리 불러옵니다. 시작 로그와 `GET /health` 의 `explain` 값이 `rag` 이면 실제 RAG 로 동작하는 것입니다.
+- `/explain` 은 `rag.explain(text, verdict, user_status)` 를 부르고, `ValueError` 는 422, `RagUnavailable` 은 503 으로 돌려줍니다.
+- 환경변수 `SAFEMATE_EXPLAIN` 으로 동작을 고릅니다: `auto`(기본. 쓸 수 있으면 RAG, 아니면 예시 설명) / `rag`(RAG 만, 안 되면 503) / `mock`(항상 예시 설명).
+- `GOOGLE_API_KEY` 가 없거나 준비에 실패하면 `auto` 에서는 예시 설명(mock)으로 동작합니다. 평가·시연 전에 `explain: rag` 인지 확인합니다.
 
 ## 입력 / 출력
 
@@ -111,3 +95,7 @@ python -m pytest -q
 ## 평가 (2차, 11/13)
 
 테스트 케이스 33개 기준: 문자 유형 정확도 97.0%, 링크 판단 100%, 검색 Hit@5 100%(질문 전·후), Recall@5 0.745, MRR 0.813, 근거 없는 숫자 0, 대응 문구 혼입 0%, 응답 시간 중앙값 약 4초.
+
+## 평가 (3차, 서버 코드 기준 — 최종보고서 3.4.5)
+
+같은 33개 케이스 기준: 검색 Hit@5 1.000, Recall@5 0.745, MRR 0.813, 링크 지어냄 0.030 → 0.000, 응답 여부 정답률 0.909, 응답 시간 평균 6.8초 / 최대 16.2초(25초 초과 0건), 문자 유형 정확도 0.848(유형 분석 시간 초과 4건 제외 시 0.966).
