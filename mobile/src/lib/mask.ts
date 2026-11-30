@@ -47,11 +47,12 @@ export function maskText(text: string): { text: string; counts: Record<string, n
 
 /** 발신번호는 보내지 않고 종류만 보낸다 */
 export function senderType(sender: string, text = ""): SenderType {
-  const s = sender.replace(/\s/g, "");
+  // 아이폰은 국내 번호도 '+82 10-…' 로 보여 주므로 +82 는 0 으로 바꿔 국내 번호로 본다
+  const s = sender.replace(/[\s>›]/g, "").replace(/^\+82-?/, "0");
   if (/국제발신|국외발신/.test(sender + text) || s.startsWith("+") || s.startsWith("00")) return "international";
   if (!s) return "none";
   if (/^01[016789]/.test(s)) return "mobile";
-  if (/^(15|16|18)\d{2}-?\d{4}$/.test(s)) return "business";
+  if (/^(15|16|18)\d{2}-?\d{4}$/.test(s) || /^1\d{2}$/.test(s)) return "business"; // 1588-0000, 114
   if (/^0\d/.test(s)) return "landline";
   return "other";
 }

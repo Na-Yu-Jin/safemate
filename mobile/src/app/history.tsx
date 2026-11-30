@@ -11,7 +11,7 @@ import type { Verdict } from "@/lib/types";
 
 const CHIP: Record<Verdict, { tone: Tone; label: string }> = {
   smishing: { tone: "danger", label: "스미싱 의심" },
-  suspicious: { tone: "warn", label: "사기 의심" },
+  suspicious: { tone: "warn", label: "주의 필요" },
   safe: { tone: "safe", label: "위험 낮음" },
 };
 
@@ -35,7 +35,7 @@ export default function HistoryScreen() {
 
   function open(r: HistoryRecord) {
     update({
-      text: r.text, sender: r.sender, method: r.method, detect: r.detect, explain: r.explain,
+      text: r.text, sender: r.sender, method: r.method, detect: r.detect, explain: r.explain, explainFailed: false,
       respond: undefined, recordId: r.id, feedback: r.feedback, fromHistory: true,
     });
     router.push("/result");
@@ -68,7 +68,7 @@ export default function HistoryScreen() {
           <View style={s.emptyIcon}><Clock size={28} color={C.primary} /></View>
           <Text style={s.emptyTitle}>아직 확인한 문자가 없어요</Text>
           <Text style={s.emptySub}>확인한 문자는 이 휴대폰에만 저장돼요</Text>
-          <Button label="문자 확인하러 가기" style={{ marginTop: 20, paddingHorizontal: 28 }} onPress={() => router.replace("/")} />
+          <Button variant="soft" label="문자 확인하러 가기" style={{ marginTop: 20, paddingHorizontal: 28 }} onPress={() => router.replace("/")} />
         </View>
       ) : (
         <>
@@ -82,7 +82,7 @@ export default function HistoryScreen() {
               <Pressable key={r.id} style={({ pressed }) => [s.row, pressed && { opacity: 0.6 }]} onPress={() => open(r)}>
                 <View style={{ flex: 1, gap: 8 }}>
                   <View style={s.rowHead}>
-                    <Chip tone={c.tone} label={c.label} />
+                    <Chip tone={c.tone} label={c.label} small />
                     <Text style={s.date}>{when(r.createdAt)}</Text>
                     {r.method === "ocr" && <Text style={s.date}>· 캡처</Text>}
                   </View>
@@ -107,6 +107,6 @@ const s = StyleSheet.create({
   date: { fontSize: 13, color: C.text3 },
   preview: { fontSize: 15, lineHeight: 22, color: C.text },
   emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  emptyTitle: { fontSize: 20, fontWeight: "700", color: C.text, letterSpacing: -0.4 },
-  emptySub: { fontSize: 15, color: C.text2 },
+  emptyTitle: { fontSize: 17, fontWeight: "700", color: C.text, letterSpacing: -0.4 },
+  emptySub: { fontSize: 13, color: C.text2 },
 });

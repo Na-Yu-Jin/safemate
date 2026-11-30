@@ -2,6 +2,8 @@
 // .env 에 EXPO_PUBLIC_USE_SERVER=1 이 있으면 노트북의 FastAPI(포트 8000)를 부르고,
 // 없으면 앱 안의 가짜(mock) 로직이 응답한다. (.env 를 바꾼 뒤에는 npx expo start -c 로 다시 켜기)
 import Constants from "expo-constants";
+import { File, UploadType } from "expo-file-system";
+import { Platform } from "react-native";
 import { SAMPLE_SMISHING, mockDetect, mockExplain, mockRespond } from "./mock";
 import type {
   CollectRequest, CollectResponse, DamageState, DetectResponse, ExplainResponse, FeedbackRequest,
@@ -26,21 +28,22 @@ export class ApiError extends Error {
   }
 }
 
-export function errorText(e: unknown): { title: string; message: string } {
-  const kind = e instanceof ApiError ? e.kind : "network";
-  switch (kind) {
-    case "timeout":
-      return { title: "응답이 너무 늦어요", message: "잠시 후 다시 시도해 주세요." };
-    case "server":
-      return { title: "서버에서 문제가 생겼어요", message: (e as ApiError).message || "잠시 후 다시 시도해 주세요." };
-    case "empty":
-      return { title: "글자를 찾지 못했어요", message: "문자 내용이 잘 보이게 캡처해서 다시 올려 주세요." };
-    default:
-      return {
-        title: "서버에 연결하지 못했어요",
-        message: USE_SERVER ? `노트북 서버(${API_URL})가 켜져 있고 같은 와이파이인지 확인해 주세요.` : "인터넷 연결을 확인해 주세요.",
-      };
+/** 오류 → 화면 문구와 아이콘 종류 (11 오류 · 다시 시도) */
+export function errorText(e: unknown): { title: string; message: string; kind: "network" | "timeout" | "empty" | "image" | "server" | "invalid" } {
+  const err = e instanceof ApiError ? e : null;
+  if (err?.kind === "timeout") return { kind: "timeout", title: "응답이 너무 늦어요", message: "잠시 후 다시 시도해 주세요." };
+  if (err?.kind === "empty") return { kind: "empty", title: "글자를 찾지 못했어요", message: "문자 내용이 잘 보이게 캡처해서 다시 올리거나, 직접 붙여넣어 주세요." };
+  if (err?.kind === "server") {
+    if (err.status === 400) return { kind: "image", title: "이미지 파일만 올릴 수 있어요", message: "사진 앨범의 캡처 이미지를 골라 주세요." };
+    if (err.status === 413) return { kind: "image", title: "10MB 이하 사진만 올릴 수 있어요", message: "문자 부분만 잘라서 다시 올려 주세요." };
+    if (err.status === 422) return { kind: "invalid", title: "요청을 처리하지 못했어요", message: "다시 시도해 주세요." };
+    return { kind: "server", title: "서버에서 문제가 생겼어요", message: err.message || "잠시 후 다시 시도해 주세요." };
   }
+  return {
+    kind: "network",
+    title: "서버에 연결하지 못했어요",
+    message: USE_SERVER ? `노트북 서버(${API_URL})가 켜져 있고\n같은 와이파이인지 확인해 주세요.` : "인터넷 연결을 확인해 주세요.",
+  };
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -65,10 +68,46 @@ async function request<T>(path: string, init: RequestInit, timeoutMs: number): P
   return res.json() as Promise<T>;
 }
 
+/** 캡처 사진 업로드 (/ocr, multipart).
+ * 휴대폰에서는 fetch + FormData 로 파일을 보내면 요청이 서버에 닿기 전에 실패해서,
+ * expo-file-system 의 기본 업로드 기능을 쓴다. 웹(브라우저)에서만 FormData 를 쓴다. */
+async function uploadImage(uri: string, mimeType: string, timeoutMs: number): Promise<OcrResponse> {
+  if (Platform.OS === "web") {
+    const form = new FormData();
+    form.append("image", await (await fetch(uri)).blob(), "capture.jpg");
+    return request<OcrResponse>("/ocr", { method: "POST", body: form }, timeoutMs);
+  }
+  const task = new File(uri).createUploadTask(`${API_URL}/ocr`, {
+    uploadType: UploadType.MULTIPART, fieldName: "image", mimeType,
+  });
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; task.cancel(); }, timeoutMs);
+  let r;
+  try {
+    r = await task.uploadAsync();
+  } catch (e) {
+    console.warn("[ocr] 업로드 실패:", (e as Error)?.message ?? e); // Metro 터미널에 진짜 이유가 찍힌다
+    throw new ApiError(timedOut ? "timeout" : "network", timedOut ? "시간 초과" : "연결 실패");
+  } finally {
+    clearTimeout(timer);
+  }
+  if (r.status < 200 || r.status >= 300) {
+    let detail = "";
+    try { detail = JSON.parse(r.body)?.detail ?? ""; } catch { /* 본문 없음 */ }
+    throw new ApiError("server", typeof detail === "string" ? detail : "", r.status);
+  }
+  return JSON.parse(r.body) as OcrResponse;
+}
+
 const post = <T,>(path: string, body: unknown, timeoutMs = 20000) =>
   request<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, timeoutMs);
 
 export const api = {
+  /** 앱 정보 화면의 판정 모델 이름 (서버 모드일 때만) */
+  async health(): Promise<{ ok: boolean; detector?: string; ocr_engine?: string } | null> {
+    if (!USE_SERVER) return null;
+    return request("/health", { method: "GET" }, 5000);
+  },
   async detect(text: string, sender?: string): Promise<DetectResponse> {
     if (USE_SERVER) return post("/detect", { text, sender }, 15000);
     await wait(700);
@@ -91,10 +130,7 @@ export const api = {
       await wait(900);
       res = { text: SAMPLE_SMISHING, confidence: 0.92, engine: "mock", sender: "+82 10-4821-7730" };
     } else {
-      const form = new FormData();
-      // React Native에서 파일을 보낼 때는 { uri, name, type } 형태로 넣는다
-      form.append("image", { uri, name: "capture.jpg", type: mimeType } as unknown as Blob);
-      res = await request<OcrResponse>("/ocr", { method: "POST", body: form }, 60000); // CPU OCR은 수십 초 걸릴 수 있다
+      res = await uploadImage(uri, mimeType, 90000); // CPU OCR은 수십 초 걸릴 수 있다 (첫 요청은 글자 모델 다운로드까지)
     }
     if (!res.text.trim()) throw new ApiError("empty", "글자 없음");
     return res;

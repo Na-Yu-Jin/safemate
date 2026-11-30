@@ -1,3 +1,0 @@
-# 실제 OCR을 쓸 때만 설치 (약 1GB: PyTorch 포함). 설치 안 하면 /ocr 은 예시 문자를 돌려준다.
--r requirements.txt
-easyocr>=1.7

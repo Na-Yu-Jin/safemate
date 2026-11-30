@@ -1,0 +1,7 @@
+# 서버 기능을 전부 쓸 때 한 번에 설치 (server 폴더에서: pip install -r requirements/all.txt)
+# 기능별로 따로 깔고 싶으면 아래 파일을 골라서 설치한다.
+-r base.txt
+-r dev.txt
+-r ocr.txt
+-r model.txt
+-r rag.txt

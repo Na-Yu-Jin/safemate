@@ -1,0 +1,9 @@
+# /explain (RAG) 전용 패키지 — 담당: 예원
+# ocr.txt 와 같은 방식: 기본 패키지 설치 후 따로 설치
+#   pip install -r requirements/base.txt -r requirements/rag.txt   (server 폴더에서)
+# 버전은 검색 DB를 만든 Colab 환경 기준입니다. (chromadb 버전이 다르면 DB를 못 읽을 수 있음)
+langchain-chroma
+langchain-huggingface
+sentence-transformers
+chromadb
+google-genai

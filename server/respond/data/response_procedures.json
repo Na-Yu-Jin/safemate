@@ -1,0 +1,752 @@
+{
+  "schema_version": "0.3.0",
+  "status": "draft",
+  "project": "SafeMate",
+  "endpoint": "/respond",
+  "locale": "ko-KR",
+  "jurisdiction": "KR",
+  "reviewed_on": "2026-11-13",
+  "input": {
+    "location": "request_body",
+    "shape": "flat",
+    "required_fields": [
+      "clicked_url",
+      "installed_app",
+      "entered_personal_info",
+      "entered_financial_info",
+      "lost_money",
+      "micropayment_damage"
+    ],
+    "allowed_values": [
+      "yes",
+      "no",
+      "unknown"
+    ],
+    "invalid_request": {
+      "http_status": 422,
+      "cases": [
+        "missing_field",
+        "null_value",
+        "value_outside_allowed_values"
+      ]
+    },
+    "fields": {
+      "clicked_url": {
+        "label": "의심 문자 링크를 눌렀나요?",
+        "situation_label": "링크 클릭"
+      },
+      "installed_app": {
+        "label": "문자나 상대방 안내를 따라 앱을 설치했나요?",
+        "note": "APK 다운로드만 한 경우와 실제 설치를 구분합니다.",
+        "situation_label": "앱 설치"
+      },
+      "entered_personal_info": {
+        "label": "의심 페이지 등에 개인정보를 입력했나요?",
+        "note": "예를 들어 이름, 주민등록번호, 주소, 일반 서비스 로그인 정보가 해당합니다.",
+        "situation_label": "개인정보 입력"
+      },
+      "entered_financial_info": {
+        "label": "의심 페이지 등에 금융정보를 입력했나요?",
+        "note": "예를 들어 계좌·카드 정보, 금융 비밀번호, OTP 또는 금융거래 인증번호가 해당합니다.",
+        "situation_label": "금융정보 입력"
+      },
+      "lost_money": {
+        "label": "이체·출금 등 실제 금전 피해가 발생했나요?",
+        "note": "휴대전화 요금에 합산되는 소액결제 피해는 별도 필드입니다.",
+        "situation_label": "금전 피해"
+      },
+      "micropayment_damage": {
+        "label": "모르는 휴대폰 소액결제나 카드 결제가 생겼나요?",
+        "situation_label": "소액·카드결제 피해",
+        "note": "결제 종류는 추가로 받지 않습니다. 두 종류의 안내를 조건부로 보여줍니다."
+      }
+    }
+  },
+  "selection": {
+    "common": [
+      "stop_interaction",
+      "kisa_smishing_help"
+    ],
+    "per_field": {
+      "clicked_url": {
+        "yes": {
+          "add": []
+        },
+        "no": {
+          "add": []
+        }
+      },
+      "installed_app": {
+        "yes": {
+          "add": [
+            "isolate_device",
+            "remove_malicious_app",
+            "check_mobile_billing",
+            "protect_exposed_finances"
+          ]
+        },
+        "no": {
+          "add": []
+        }
+      },
+      "entered_personal_info": {
+        "yes": {
+          "add": [
+            "check_mobile_billing",
+            "register_identity_exposure",
+            "change_exposed_password"
+          ]
+        },
+        "no": {
+          "add": []
+        }
+      },
+      "entered_financial_info": {
+        "yes": {
+          "add": [
+            "protect_exposed_finances",
+            "register_identity_exposure"
+          ]
+        },
+        "no": {
+          "add": []
+        }
+      },
+      "lost_money": {
+        "yes": {
+          "add": [
+            "report_financial_loss",
+            "get_police_confirmation",
+            "submit_bank_relief"
+          ]
+        },
+        "no": {
+          "add": []
+        }
+      },
+      "micropayment_damage": {
+        "yes": {
+          "add": [
+            "prepare_mobile_billing_evidence",
+            "get_police_confirmation",
+            "dispute_mobile_billing",
+            "report_card_fraud",
+            "submit_card_relief"
+          ],
+          "suppress": [
+            "check_mobile_billing"
+          ]
+        },
+        "no": {
+          "add": []
+        }
+      }
+    },
+    "additional_rules": [
+      {
+        "when": {
+          "clicked_url": "yes",
+          "installed_app": "no"
+        },
+        "add": [
+          "check_downloaded_apk"
+        ]
+      }
+    ],
+    "dedupe_by": "procedure_id",
+    "operation_order": [
+      "validate the six flat request fields",
+      "map answer_for_selection for procedure selection and retain original answers for situation tags",
+      "union common, per_field.add and matching additional_rules.add using mapped answers",
+      "apply per_field.suppress using mapped answers",
+      "deduplicate by procedure_id",
+      "sort by priority_order, order, procedure_id"
+    ],
+    "priority_order": [
+      "now",
+      "today"
+    ],
+    "output_notes": [
+      "unknown은 yes와 같은 절차와 연락처를 선택합니다. situation에는 원래 답변의 unknown을 ?로 표시합니다.",
+      "no는 해당 필드 전용 절차를 추가하지 않습니다. 다른 필드가 별도로 필요로 하는 예방 확인은 표시할 수 있습니다.",
+      "미확인 상태에서도 절차가 표시되므로 설치, 정보 입력, 피해 확인이 필요한 조치는 안내문에 적용 조건을 밝힙니다.",
+      "now와 today는 SafeMate 화면의 표시 우선순위입니다. 서류가 필요하면 긴급 조치 후 확보하는 대로 진행합니다.",
+      "Q6은 휴대전화 소액결제와 카드결제를 구분하지 않습니다. 두 대응 분기를 함께 표시하며 각 안내의 적용 조건을 사용자에게 보여줍니다."
+    ],
+    "answer_for_selection": {
+      "yes": "yes",
+      "no": "no",
+      "unknown": "yes"
+    }
+  },
+  "contacts": {
+    "kisa_118": {
+      "organization": "한국인터넷진흥원(KISA)",
+      "number": "118",
+      "purpose": "스미싱·악성 앱 상담 및 신고",
+      "source_ids": [
+        "kisa_wedding",
+        "kisa_case"
+      ],
+      "label": "118 상담"
+    },
+    "police_112": {
+      "organization": "경찰청",
+      "number": "112",
+      "purpose": "실제 금융사기 피해 신고. 계좌 피해는 지급정지 요청, 카드정보 피싱 피해는 경찰 신고",
+      "source_ids": [
+        "fsc_warning",
+        "fsc_financial_exposure",
+        "bc_card_phishing"
+      ],
+      "label": "112 긴급 신고"
+    }
+  },
+  "procedures": {
+    "isolate_device": {
+      "priority": "now",
+      "order": 5,
+      "title": "의심 앱 설치 여부를 확인하고 필요하면 통신을 차단하세요",
+      "instruction": "설치가 확인됐거나 기기 이상으로 악성 앱 감염이 의심되면 비행기 모드로 바꾸고 Wi-Fi도 끄세요. 신고나 금융회사 연락은 다른 안전한 전화기로 하세요. 설치 여부가 불확실하면 최근 설치 앱과 백신 검사 결과를 확인하세요.",
+      "agencies": [
+        "한국인터넷진흥원(KISA)"
+      ],
+      "source_ids": [
+        "kisa_holiday",
+        "kisa_isolation",
+        "fsc_call_interception"
+      ],
+      "contact_ids": []
+    },
+    "report_financial_loss": {
+      "priority": "now",
+      "order": 10,
+      "title": "실제 금전 피해가 있으면 112 또는 금융회사에 즉시 연락하세요",
+      "instruction": "사기 송금·이체 등 계좌 피해가 발생했다면 112 또는 관련 금융회사 공식 콜센터에 연락해 지급정지를 요청하세요. 앱 삭제나 증빙 발급을 기다릴 필요는 없습니다. 피해 여부가 불확실하면 공식 거래내역을 확인하고, 피해가 확인되면 즉시 신고하세요. 휴대전화 감염이 의심되면 다른 안전한 전화기를 이용하세요.",
+      "agencies": [
+        "경찰청",
+        "관련 금융회사"
+      ],
+      "source_ids": [
+        "fsc_warning",
+        "fsc_financial_exposure"
+      ],
+      "contact_ids": [
+        "police_112"
+      ]
+    },
+    "protect_exposed_finances": {
+      "priority": "now",
+      "order": 20,
+      "title": "금융정보가 노출됐거나 노출이 의심되면 금융회사에 연락하세요",
+      "instruction": "금융정보를 입력했거나 의심 앱이 설치된 기기에서 금융서비스를 이용했다면 거래 금융회사의 공식 콜센터나 영업점에 알리세요. 계좌 출금 위험이 있으면 본인계좌 일괄지급정지를 문의하고, 노출된 금융 인증수단의 폐기·재발급 등 보호 조치를 확인하세요.",
+      "agencies": [
+        "거래 금융회사"
+      ],
+      "source_ids": [
+        "fsc_financial_exposure",
+        "kisa_wedding",
+        "kisa_guide"
+      ],
+      "contact_ids": []
+    },
+    "stop_interaction": {
+      "priority": "now",
+      "order": 25,
+      "title": "의심 링크와의 접촉을 중단하세요",
+      "instruction": "문자 링크를 다시 열거나 문자에 적힌 번호로 전화하거나 추가 정보를 입력하지 마세요. 문자 내용의 확인이 필요하면 해당 기관의 공식 홈페이지나 대표번호를 이용하세요.",
+      "agencies": [
+        "한국인터넷진흥원(KISA)",
+        "해당 기관"
+      ],
+      "source_ids": [
+        "kisa_wedding",
+        "fsc_call_interception"
+      ],
+      "contact_ids": []
+    },
+    "remove_malicious_app": {
+      "priority": "now",
+      "order": 35,
+      "title": "악성 앱을 점검하고 발견되면 삭제하세요",
+      "instruction": "모바일 백신으로 점검해 발견된 악성 앱을 제거하세요. 삭제가 어렵다면 제조사 서비스센터에 점검을 요청하세요. 안드로이드에서 관련 APK 설치 파일이 남아 있다면 실행하지 말고 삭제하세요.",
+      "agencies": [
+        "한국인터넷진흥원(KISA)",
+        "휴대전화 제조사 서비스센터"
+      ],
+      "source_ids": [
+        "kisa_holiday",
+        "kisa_guide"
+      ],
+      "contact_ids": []
+    },
+    "check_mobile_billing": {
+      "priority": "now",
+      "order": 45,
+      "title": "휴대전화 소액결제 내역을 확인하세요",
+      "instruction": "가입한 통신사 고객센터에 최근 휴대전화 소액결제 내역을 확인하세요. 승인하지 않은 결제가 확인되면 통신사에 피해를 알리고 소액결제 피해 질문을 ‘예’로 바꿔 대응 절차를 확인하세요.",
+      "agencies": [
+        "가입 이동통신사"
+      ],
+      "source_ids": [
+        "kisa_wedding"
+      ],
+      "contact_ids": []
+    },
+    "prepare_mobile_billing_evidence": {
+      "priority": "now",
+      "order": 45,
+      "title": "휴대전화 소액결제라면 통신사에 확인하고 증빙을 확보하세요",
+      "instruction": "휴대전화 요금에 합산되는 소액결제 피해이거나 그 여부가 불확실하면 가입한 통신사 고객센터에서 결제 내역을 확인하세요. 승인하지 않은 결제가 확인되면 신고하고 소액결제확인서를 요청하세요. 의심 문자는 화면을 캡처해 보관하세요. 카드 이용내역에 발생한 부정결제라면 카드사 대응 안내를 따르세요.",
+      "agencies": [
+        "가입 이동통신사"
+      ],
+      "source_ids": [
+        "kisa_wedding",
+        "police_ecrm"
+      ],
+      "contact_ids": []
+    },
+    "kisa_smishing_help": {
+      "priority": "today",
+      "order": 10,
+      "title": "스미싱 문자를 확인하거나 상담하세요",
+      "instruction": "보호나라 카카오톡 채널의 스미싱 확인 서비스를 이용하거나 KISA 118로 상담하세요. 감염이 의심되는 휴대전화는 통신 차단 상태로 두고 다른 기기를 이용하세요.",
+      "agencies": [
+        "한국인터넷진흥원(KISA)"
+      ],
+      "source_ids": [
+        "kisa_wedding",
+        "fsc_call_interception"
+      ],
+      "contact_ids": [
+        "kisa_118"
+      ]
+    },
+    "get_police_confirmation": {
+      "priority": "today",
+      "order": 20,
+      "title": "피해가 확인되면 경찰서에 신고하고 확인원을 요청하세요",
+      "instruction": "사기 이체·출금, 휴대전화 소액결제 또는 카드정보 피싱으로 인한 부정결제 피해가 확인되면 경찰에 신고하고 사건사고사실확인원을 요청하세요. 카드 피해는 먼저 112 또는 카드사 공식 고객센터에 연락한 뒤 후속 서류를 확인하세요. 두 종류 이상의 피해가 있으면 각각의 피해 내역을 알리세요.",
+      "agencies": [
+        "경찰청"
+      ],
+      "source_ids": [
+        "police_ecrm",
+        "kisa_wedding",
+        "bc_card_phishing"
+      ],
+      "contact_ids": []
+    },
+    "submit_bank_relief": {
+      "priority": "today",
+      "order": 25,
+      "title": "금융회사에 계좌 피해구제를 신청하세요",
+      "instruction": "사기 송금·이체 등 계좌 피해에 해당하면 지급정지를 신청한 금융회사에 피해구제 신청서와 사건사고사실확인원 등 요청받은 서류를 제출하세요. 필요한 서류와 제출기한은 지급정지를 요청할 때 확인하세요.",
+      "agencies": [
+        "지급정지를 신청한 금융회사"
+      ],
+      "source_ids": [
+        "police_ecrm",
+        "fsc_warning"
+      ],
+      "contact_ids": []
+    },
+    "dispute_mobile_billing": {
+      "priority": "today",
+      "order": 30,
+      "title": "휴대전화 소액결제 피해라면 통신사에 정정을 요청하세요",
+      "instruction": "휴대전화 요금에 합산되는 승인하지 않은 소액결제가 확인되면 사건사고사실확인원과 통신사가 요구하는 서류를 제출하고 통신과금 정정을 요청하세요. 청구 취소나 환불 여부는 통신사 또는 결제사업자에게 확인하세요. 일반 카드 부정결제는 카드사에 문의하세요.",
+      "agencies": [
+        "가입 이동통신사",
+        "결제사업자"
+      ],
+      "source_ids": [
+        "police_ecrm",
+        "kisa_wedding"
+      ],
+      "contact_ids": []
+    },
+    "register_identity_exposure": {
+      "priority": "today",
+      "order": 40,
+      "title": "명의도용이 우려되는 개인정보 노출을 등록하세요",
+      "instruction": "신분증이나 주민등록번호 등 명의도용에 쓰일 수 있는 정보가 노출됐다면 금융감독원 파인의 ‘개인정보노출자 사고예방시스템’에서 노출 사실을 등록하세요. 신규 계좌개설과 카드 발급 등에 제한이 생길 수 있습니다.",
+      "agencies": [
+        "금융감독원"
+      ],
+      "source_ids": [
+        "fsc_warning"
+      ],
+      "contact_ids": []
+    },
+    "check_downloaded_apk": {
+      "priority": "today",
+      "order": 5,
+      "title": "안드로이드에서 내려받은 설치 파일을 확인하세요",
+      "instruction": "의심 링크를 눌렀고 그 과정에서 APK 파일을 내려받았다면 실행하지 말고 파일관리자의 다운로드 폴더에서 해당 파일을 삭제하세요. 설치 사실을 발견하면 앱 설치 질문을 ‘예’로 바꿔 주세요.",
+      "agencies": [
+        "한국인터넷진흥원(KISA)"
+      ],
+      "source_ids": [
+        "kisa_guide",
+        "kisa_wedding"
+      ],
+      "contact_ids": []
+    },
+    "change_exposed_password": {
+      "priority": "now",
+      "order": 38,
+      "title": "피싱 페이지에 입력한 비밀번호를 변경하세요",
+      "instruction": "일반 서비스의 로그인 비밀번호를 입력했다면 해당 서비스의 공식 앱이나 웹사이트에서 즉시 변경하세요. 같은 비밀번호를 쓰는 다른 서비스에서도 변경하세요. 감염이 의심되면 다른 안전한 기기를 사용하세요.",
+      "agencies": [
+        "해당 서비스 제공자"
+      ],
+      "source_ids": [
+        "kisa_password",
+        "fsc_call_interception"
+      ],
+      "contact_ids": []
+    },
+    "report_card_fraud": {
+      "priority": "now",
+      "order": 15,
+      "title": "카드 부정결제라면 카드사에 즉시 연락하세요",
+      "instruction": "카드 결제가 의심되면 해당 카드사의 공식 앱이나 고객센터에서 이용내역을 확인하세요. 카드정보 피싱이나 부정사용이 의심되면 카드 정지·재발급과 카드 비밀번호 변경을 신청하세요. 실제 카드정보 피싱 피해가 발생했다면 112에도 신고하세요. 휴대전화 감염이 의심되면 다른 안전한 기기나 전화기를 이용하세요.",
+      "agencies": [
+        "해당 카드사",
+        "경찰청"
+      ],
+      "source_ids": [
+        "bc_card_phishing",
+        "fsc_call_interception"
+      ],
+      "contact_ids": [
+        "police_112"
+      ]
+    },
+    "submit_card_relief": {
+      "priority": "today",
+      "order": 28,
+      "title": "카드 부정결제 피해라면 카드사에 피해보상을 신청하세요",
+      "instruction": "카드정보 피싱 등으로 본인이 사용하지 않은 결제가 확인되면 해당 카드사에 피해를 알리고 배상·보상 신청 절차를 확인하세요. 사건사고사실확인원 등 카드사가 요청하는 서류를 준비해 제출하세요. 필요한 서류와 제출기한, 보상 가능 여부는 카드사에 확인하세요.",
+      "agencies": [
+        "해당 카드사"
+      ],
+      "source_ids": [
+        "bc_card_phishing"
+      ],
+      "contact_ids": []
+    }
+  },
+  "sources": {
+    "kisa_wedding": {
+      "organization": "KISA",
+      "title": "청첩장 등 지인 사칭 스미싱 주의 권고",
+      "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=71675",
+      "section": "대응방안, 기타 문의",
+      "publication_date": "2025-03-11",
+      "origin": "rag_txt",
+      "drive_text_url": "https://drive.google.com/file/d/1eVeS49RG_0qkq8fJNzWPkiH4dqtR9DoR/view?usp=drivesdk",
+      "drive_metadata_url": "https://drive.google.com/file/d/1KtyihB4k7Dp2yvOzjZrnYAmahG7w1GV4/view?usp=drivesdk"
+    },
+    "kisa_guide": {
+      "organization": "KISA",
+      "title": "KISA 보호나라&KrCERT/CC",
+      "original_url": "https://www.krcert.or.kr/kr/bbs/view.do?bbsId=B0000030&menuNo=205027&nttId=70081",
+      "section": "스미싱 피해 시 대응 방법, 특히 APK 설치 파일 삭제",
+      "publication_date": "2023-01-05",
+      "origin": "rag_txt",
+      "drive_text_url": "https://drive.google.com/file/d/1sdkpDae4_rEQvW1K-qtxbzwlvIlKz9Ez/view?usp=drivesdk",
+      "drive_metadata_url": "https://drive.google.com/file/d/1HGlTfoaddPdx2PCXXHgoshLT4k_X_hpz/view?usp=drivesdk"
+    },
+    "kisa_holiday": {
+      "organization": "KISA",
+      "title": "KISA 보호나라&KrCERT/CC",
+      "original_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=4&bbsId=B0000133&searchWrd=스미싱&menuNo=205020&pageIndex=1&categoryCode=&nttId=71199",
+      "section": "스미싱 피해 예방을 위한 보안인식 제고 및 대응방안",
+      "publication_date": "2023-09-13",
+      "origin": "rag_txt",
+      "drive_text_url": "https://drive.google.com/file/d/1KDzbtvR4MnOu_NxUJ8xRmrcfmNyoBW2S/view?usp=drivesdk",
+      "drive_metadata_url": "https://drive.google.com/file/d/1bAXHXpKhWmzkPLJQVVfCLyq7mq2vu6o0/view?usp=drivesdk"
+    },
+    "fsc_warning": {
+      "organization": "금융위원회",
+      "title": "최근 금융권 개인정보 유출사고에 따른 보이스피싱·스미싱 등 피해에 주의하세요",
+      "original_url": "https://www.fsc.go.kr/no010101/87882",
+      "section": "개인정보 노출자 등록, 피해 의심 또는 실제 금전 피해 시 대응",
+      "publication_date": "2026-10-06",
+      "origin": "rag_txt",
+      "drive_text_url": "https://drive.google.com/file/d/1XKTZ5pJYjjQA4HyWUc4-qxmdEQ3twIgJ/view?usp=drivesdk",
+      "drive_metadata_url": "https://drive.google.com/file/d/1OmZJOEZBqgjoazTpNAomcw_KV8LmxTFg/view?usp=drivesdk"
+    },
+    "police_ecrm": {
+      "organization": "경찰청",
+      "title": "사이버범죄 신고시스템 (ECRM)",
+      "original_url": "https://ecrm.police.go.kr/minwon/crs/quick/vichelp",
+      "section": "전기통신금융사기(스미싱) 및 전기통신금융사기(피싱) 피해구제 절차",
+      "publication_date": null,
+      "origin": "rag_txt",
+      "drive_text_url": "https://drive.google.com/file/d/1gaSZjujzRMTlu8oaSP0_5FN9xZKb68FA/view?usp=drivesdk",
+      "drive_metadata_url": "https://drive.google.com/file/d/1_hf4TbBQbEGsgPumIKt9jIRkHUM8jna5/view?usp=drivesdk"
+    },
+    "kisa_case": {
+      "organization": "KISA 보호나라",
+      "title": "KISA 보호나라&KrCERT/CC",
+      "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000030&menuNo=205027&nttId=71280",
+      "section": "스미싱 당했다면? / 스미싱 신고",
+      "publication_date": "2024-01-04",
+      "origin": "rag_txt",
+      "drive_text_url": "https://drive.google.com/file/d/1Gq2lOAD496phzvg3t5_0kjaxKcj88vCa/view?usp=drivesdk",
+      "drive_metadata_url": "https://drive.google.com/file/d/1mbwRjd41sCvcqGwxVgT0gU23BD2G1ZDX/view?usp=drivesdk"
+    },
+    "fsc_financial_exposure": {
+      "organization": "금융위원회",
+      "title": "정부, 추석명절 보이스피싱 등 사이버사기 대응 요령 안내",
+      "original_url": "https://www.fsc.go.kr/no010101/83034",
+      "section": "금융정보 유출 의심 시 본인계좌 일괄지급정지, 송금 피해 시 112 및 지급정지",
+      "origin": "official_web"
+    },
+    "kisa_isolation": {
+      "organization": "한국인터넷진흥원(KISA)",
+      "title": "보호나라 보안공지 71881",
+      "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=71881&pageIndex=1",
+      "section": "악성애플리케이션 삭제",
+      "origin": "official_web"
+    },
+    "fsc_call_interception": {
+      "organization": "금융위원회",
+      "title": "추석 명절 전후 보이스피싱 피해에 주의하세요!",
+      "original_url": "https://www.fsc.go.kr/po010105/87779?curPage=5&srchBeginDt=&srchCtgry=&srchKey=&srchText=",
+      "section": "스미싱 악성앱에 의한 통화 가로채기 위험",
+      "origin": "official_web"
+    },
+    "kisa_password": {
+      "organization": "한국인터넷진흥원(KISA)",
+      "title": "보호나라 보안공지 71555",
+      "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=71555&pageIndex=1&searchCnd=4&searchWrd=%EC%8A%A4%EB%AF%B8%EC%8B%B1",
+      "section": "피싱 사이트에 입력한 계정의 비밀번호 변경",
+      "origin": "official_web"
+    },
+    "bc_card_phishing": {
+      "organization": "BC카드",
+      "title": "온라인 쇼핑몰 결제창, 진짜인지 한 번 더 확인하세요! (소비자경보 발령)",
+      "original_url": "https://www.bccard.com/app/card/app/FinanceCautionView.do?listgo=1&newsno=310",
+      "section": "소비자 유의사항 및 행동요령, 카드 정지·재발급 및 비밀번호 변경, 경찰 신고와 카드사 배상 신청",
+      "publication_date": "2026-07-07",
+      "origin": "official_web",
+      "checked_on": "2026-11-13",
+      "note": "BC카드 공식 사이트에 게시된 금융감독원 소비자경보입니다. 기관 표시는 실제 게시기관인 BC카드로 둡니다."
+    }
+  },
+  "unconfirmed": [
+    {
+      "topic": "링크 클릭만으로 실제 감염 또는 개인정보 유출 여부",
+      "status": "미확인",
+      "handling": "클릭 사실만으로 감염 여부를 판정하지 않습니다."
+    },
+    {
+      "topic": "피해금의 최종 환급 여부·금액·처리 완료일",
+      "status": "미확인",
+      "handling": "피해구제·정정 신청까지 안내하고 결과는 기관 확인을 받도록 표시합니다."
+    },
+    {
+      "topic": "개별 금융회사나 통신사의 제출 기한·추가 서류",
+      "status": "미확인",
+      "handling": "지급정지 요청 또는 피해 접수 때 해당 기관에 확인합니다."
+    },
+    {
+      "topic": "Q6에서 사용자가 겪은 결제의 종류",
+      "status": "미확인",
+      "handling": "6개 질문만으로는 휴대전화 소액결제와 카드결제를 구별하지 않습니다. 둘 중 하나 또는 둘 다 해당할 수 있으므로 각각의 조건을 적어 표시합니다."
+    }
+  ],
+  "review": {
+    "drive_folder_url": "https://drive.google.com/drive/folders/1Qa1IRbkvdOti7U5FzbAgNnOLwi1zbk8L",
+    "field_reference_url": "https://drive.google.com/file/d/1kpQii-XLnM0OPyevpVUfGsM1nTsXNqjC/view",
+    "rag_txt_documents": [
+      {
+        "organization": "한국소비자원",
+        "text_file": "한국소비자원_2021-03-09_스미싱_보도자료.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1V7GTKYAajs4_VW4_nU-Ce5ANPtUNYZ1c/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1aCfR_JdTPzQZHZG8CRps_Me7e1zlKuU9/view?usp=drivesdk",
+        "original_url": "https://www.hanacard.co.kr/ATTACH/NEW_HOMEPAGE/images/custom-center/consumer-care/Korea_Consumer_Agency_Smishing_20210413.pdf",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "ESTsecurity 알약",
+        "text_file": "ESTsecurity알약_2025-04-11_콜백_스미싱_주의.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1Qlo6YlTJIUBzfd3NWQ2QxoF9HlgVPu29/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/150NSpH2aXMt0XtsKT2NbxG1FM4b2QO6H/view?usp=drivesdk",
+        "original_url": "https://blog.alyac.co.kr/5552",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "skt",
+        "text_file": "skt_2015-06-10_스미싱_피해_예방_안내_T_world.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1FStJmgVp03CPNyaxubDf1JB8AtCnC-Vr/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1zRJwEeXQ4H1qtltCSFw9VrrgDkD9BU3f/view?usp=drivesdk",
+        "original_url": "https://www.tworld.co.kr/poc/html/center/CS6.1.1T.3T.5.html",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "유플러스",
+        "text_file": "유플러스_2024-09-01_이용자_피해예방_안내_스미싱_U+유모바일.txt",
+        "drive_text_url": "https://drive.google.com/file/d/17RqNs9_wMZ0t6jWUb_mctODHIu9hGAXv/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1kvsM8V565r56Yi3cfxEijY_1j_aRRyF0/view?usp=drivesdk",
+        "original_url": "https://www.uplusumobile.com/support/protection/damage/smishing",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "kisa 공식 블로그",
+        "text_file": "kisa 공식 블로그_날짜미상_2차_피해_최소화하자!_8단계로_알아보는_스미싱_피해_대처법.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1gm7_-QjVtc8cg21asm8E-uNWrzZ7xfyN/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1Z3YyIs1-ZAzXmZpoLmThrZalxm2IBJfX/view?usp=drivesdk",
+        "original_url": "https://blog.naver.com/PostView.naver?blogId=kisa118&logNo=223468909658",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "전북대",
+        "text_file": "전북대_2024-09-11_스미싱_피해를_당했다면.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1EQEV_B46DUVadtpfhb92lvfqBsMAo1BP/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1uoacYEux7b065izXpfje3_7scWlfK7kO/view?usp=drivesdk",
+        "original_url": "https://its.jbnu.ac.kr/its/9219/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGaXRzJTJGMTM3MCUyRjMzOTc1OSUyRmFydGNsVmlldy5kbyUzRg%3D%3D",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "경찰청",
+        "text_file": "경찰청_날짜미상_사이버범죄_신고하기.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1zNm_0hL5fB2Gfp-d2JVgkp9nS_kDL1Bn/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1Sz-hnx99nBqQdC5PhdQCG2NzF772OkND/view?usp=drivesdk",
+        "original_url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-701",
+        "role": "reviewed_reference"
+      },
+      {
+        "organization": "경찰청 ECRM",
+        "text_file": "경찰청 ECRM_날짜미상_사이버범죄_신고시스템_(ECRM).txt",
+        "drive_text_url": "https://drive.google.com/file/d/1gaSZjujzRMTlu8oaSP0_5FN9xZKb68FA/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1_hf4TbBQbEGsgPumIKt9jIRkHUM8jna5/view?usp=drivesdk",
+        "original_url": "https://ecrm.police.go.kr/minwon/crs/quick/vichelp",
+        "role": "procedure_source"
+      },
+      {
+        "organization": "금융위원회",
+        "text_file": "금융위원회_2026-10-06_보도자료_-_위원회_소식_-_알림마당_-_금융위원회.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1XKTZ5pJYjjQA4HyWUc4-qxmdEQ3twIgJ/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1OmZJOEZBqgjoazTpNAomcw_KV8LmxTFg/view?usp=drivesdk",
+        "original_url": "https://www.fsc.go.kr/no010101/87882",
+        "role": "procedure_source"
+      },
+      {
+        "organization": "KISA",
+        "text_file": "KISA_2023-09-13_KISA_보호나라&KrCERT_CC.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1KDzbtvR4MnOu_NxUJ8xRmrcfmNyoBW2S/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1bAXHXpKhWmzkPLJQVVfCLyq7mq2vu6o0/view?usp=drivesdk",
+        "original_url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=4&bbsId=B0000133&searchWrd=스미싱&menuNo=205020&pageIndex=1&categoryCode=&nttId=71199",
+        "role": "procedure_source"
+      },
+      {
+        "organization": "KISA 보호나라",
+        "text_file": "KISA 보호나라_2024-01-04_KISA_보호나라&KrCERT_CC.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1Gq2lOAD496phzvg3t5_0kjaxKcj88vCa/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1mbwRjd41sCvcqGwxVgT0gU23BD2G1ZDX/view?usp=drivesdk",
+        "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000030&menuNo=205027&nttId=71280",
+        "role": "procedure_source"
+      },
+      {
+        "organization": "KISA",
+        "text_file": "KISA_2023-01-05_KISA_보호나라&KrCERT_CC.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1sdkpDae4_rEQvW1K-qtxbzwlvIlKz9Ez/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1HGlTfoaddPdx2PCXXHgoshLT4k_X_hpz/view?usp=drivesdk",
+        "original_url": "https://www.krcert.or.kr/kr/bbs/view.do?bbsId=B0000030&menuNo=205027&nttId=70081",
+        "role": "procedure_source"
+      },
+      {
+        "organization": "KISA",
+        "text_file": "KISA_2025-03-11_KISA_보호나라&KrCERT_CC.txt",
+        "drive_text_url": "https://drive.google.com/file/d/1eVeS49RG_0qkq8fJNzWPkiH4dqtR9DoR/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1KtyihB4k7Dp2yvOzjZrnYAmahG7w1GV4/view?usp=drivesdk",
+        "original_url": "https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&menuNo=205020&nttId=71675",
+        "role": "procedure_source"
+      },
+      {
+        "organization": "경찰청",
+        "text_file": "경찰청_날짜미상_보이스피싱·스미싱_통합신고_1394_피싱안심SOS.txt",
+        "drive_text_url": "https://drive.google.com/file/d/10gPpi4MGhCZElRViXhJpwzNhXHcYvpDu/view?usp=drivesdk",
+        "drive_metadata_url": "https://drive.google.com/file/d/1loZDVwhSad214ATrBU6C3OSDn0Ojxkag/view?usp=drivesdk",
+        "original_url": "https://www.counterscam112.go.kr/bbs006/board/boardDetail.do?pstSn=34",
+        "role": "reviewed_reference"
+      }
+    ],
+    "notes": [
+      "본문과 출처 메타데이터 14쌍을 열어 확인했습니다. reviewed_reference는 절차 선택의 직접 근거로 연결하지 않았습니다.",
+      "의심·상담용 경찰청 1394는 금융위 자료에서 확인했습니다. 이 초안은 스미싱 상담 118과 실제 금전 피해 긴급 신고 112를 기본 연락처로 구성합니다.",
+      "통신 차단 후 다른 전화기 사용은 KISA 통신 차단 지침과 금융위 통화 가로채기 경고를 함께 반영한 표시 문구입니다.",
+      "아키텍처 7-4절의 답 조합별 독립 검수용 정답과 대조하는 평가는 별도 단계입니다.",
+      "v0.3에서 Q6 카드결제 대응 2개를 추가하고 기존 휴대전화 소액결제 안내에 적용 조건을 명시했습니다. 선택된 카드 신고 절차를 통해 Q6 yes/unknown에도 112 버튼을 표시합니다."
+    ],
+    "team_documents": [
+      {
+        "title": "SafeMate 전체 아키텍처·역할 분담·API 명세 초안 1110",
+        "sections": [
+          "4-2 공통 값",
+          "4-3 피해 상황 답",
+          "5-5 POST /respond",
+          "5-7 단계 간 인계 값",
+          "7-4 공식 대응 절차"
+        ],
+        "note": "6개 필수 필드, unknown의 절차 선택, 응답 및 연락처 표시 규칙의 기준입니다."
+      },
+      {
+        "title": "COMMON.md — SafeMate 공통 개발 규칙",
+        "sections": [
+          "공통 코딩 규칙",
+          "공통 데이터 규격 초안",
+          "API 목록 초안"
+        ],
+        "note": "snake_case 및 공식 근거 원칙을 적용했습니다. API 이름은 아키텍처 4-5절의 이름 대응표를 따릅니다."
+      }
+    ]
+  },
+  "api_response": {
+    "keys": [
+      "situation",
+      "steps",
+      "calls"
+    ],
+    "situation": {
+      "field_order": [
+        "clicked_url",
+        "installed_app",
+        "entered_personal_info",
+        "entered_financial_info",
+        "lost_money",
+        "micropayment_damage"
+      ],
+      "labels": "input.fields.<field>.situation_label",
+      "append_to_unknown": "?",
+      "omit_answer": "no",
+      "when_all_no": [
+        "피해 없음"
+      ]
+    },
+    "steps": {
+      "id": "procedure_id",
+      "when": "priority",
+      "title": "title",
+      "detail": "instruction",
+      "source": "sources[source_ids[0]].organization",
+      "url": "sources[source_ids[0]].original_url"
+    },
+    "calls": {
+      "label": "contacts[contact_id].label",
+      "number": "contacts[contact_id].number",
+      "dedupe_by": "number",
+      "priority_order": [
+        "police_112",
+        "kisa_118"
+      ],
+      "from": "selected procedures' contact_ids"
+    }
+  }
+}
