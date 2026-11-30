@@ -41,3 +41,6 @@ yarn-error.*
 /android
 
 .env
+
+# Vercel 프로젝트 연결 정보 (배포하는 사람 컴퓨터에만 둔다)
+.vercel

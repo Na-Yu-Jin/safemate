@@ -28,6 +28,7 @@
     "start": "expo start",
     "tunnel": "expo start --tunnel",
     "web": "expo start --web",
+    "deploy": "expo export -p web -c && npx vercel dist --prod",
     "typecheck": "tsc --noEmit"
   },
   "private": true
