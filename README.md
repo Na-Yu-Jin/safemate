@@ -6,7 +6,7 @@ SafeMate는 의심 문자 또는 문자 캡처를 입력하면 스미싱 위험�
 
 **성신여자대학교 · 생성형 AI 프로젝트 · Team ALT**
 
-[설치 및 상세 실행 가이드](docs/SETUP.md) · [앱 디자인](https://www.figma.com/design/EiUrRaSCDDFdLzMsltMiqw) · [팀 협업 가이드](CONTRIBUTING.md)
+[웹 데모](https://safemate-ten.vercel.app) · [설치 및 상세 실행 가이드](docs/SETUP.md) · [앱 디자인](https://www.figma.com/design/EiUrRaSCDDFdLzMsltMiqw) · [팀 협업 가이드](CONTRIBUTING.md)
 
 ## 1. 프로젝트 소개
 
@@ -24,7 +24,7 @@ SafeMate는 문자 확인부터 위험도 판정, 공식 근거 확인, 피해 �
 | 맞춤형 피해 대응 | 피해 상황 6문항에 따라 공식 대응 절차와 긴급 연락처 제공 | 구현 |
 | 악성 URL·번호 목록 대조 | 알려진 악성 주소·번호와 비교 | 미구현 |
 
-앱은 Expo Go에서 실행하는 프로토타입입니다. 실제 서버 연동 모드와 화면 확인을 위한 mock 모드를 구분합니다.
+앱은 Expo Go에서 실행하는 프로토타입이며, 같은 코드를 웹으로 내보낸 시연용 화면도 제공합니다. 실제 서버 연동 모드와 화면 확인을 위한 mock 모드를 구분합니다.
 
 ## 3. 사용 방법 및 데모
 
@@ -34,6 +34,14 @@ SafeMate는 문자 확인부터 위험도 판정, 공식 근거 확인, 피해 �
 4. 주의 또는 위험 판정 시 위험 이유와 공식 근거를 확인합니다.
 5. 링크 클릭, 앱 설치, 개인정보 입력, 금융정보 입력, 이체·출금 피해, 소액·카드결제 피해에 관한 6문항에 답합니다.
 6. '지금 할 일'과 '오늘 할 일', 공식 출처 및 필요한 신고·상담 연락처를 확인합니다.
+
+### 웹 데모
+
+시연용으로 앱 화면을 웹에 배포했습니다. 설치 없이 휴대폰 브라우저에서 열 수 있습니다.
+
+- 주소: https://safemate-ten.vercel.app
+- 화면은 항상 열리지만 분석 서버는 팀 노트북에서 시연 시간에만 실행합니다. 서버가 꺼져 있으면 분석 단계에서 "서버에 연결하지 못했어요"가 표시됩니다.
+- 시연 시간 외에 전체 기능을 확인하려면 [5. 설치 및 실행](#5-설치-및-실행)에 따라 서버와 앱을 직접 실행합니다.
 
 ### 시연 영상
 
@@ -64,6 +72,7 @@ flowchart LR
 | 구성 | 기술 | 선택 이유 |
 | --- | --- | --- |
 | 앱 | React Native, Expo | iPhone에서 프로토타입 실행 및 사용자 흐름 구현 |
+| 웹 시연 | Expo 웹 빌드, Vercel, Cloudflare Tunnel | 설치 없이 QR로 접속, 노트북 서버를 임시 공개 주소로 연결 |
 | 서버 | FastAPI, Python | Python 기반 OCR·분류·검색·대응 모듈 통합 |
 | OCR | EasyOCR, 자체 정리 규칙 | 한국어·영어 지원, 서버 로컬 이미지 처리 |
 | 탐지 | KLUE-RoBERTa (M4b) | 공통 평가 조건에서 평균 F1 및 미탐률을 고려해 선정 |
@@ -150,7 +159,38 @@ npm install
 npx expo start -c
 ```
 
-Expo Go에서 QR 코드를 스캔하고, 앱의 서버 사용 설정에서 노트북의 내부 IP 주소와 포트 8000을 설정합니다. 정확한 설정 위치는 [SETUP](docs/SETUP.md)을 참고하세요. 휴대폰에서 `localhost`는 서버 PC가 아니라 휴대폰 자신을 가리키므로 PC의 내부 IP 주소를 사용합니다.
+Expo Go에서 QR 코드를 스캔합니다. 실제 서버를 쓰려면 `mobile/.env`에 `EXPO_PUBLIC_USE_SERVER=1`을 넣고 앱을 다시 실행합니다(`mobile/.env.example` 참고). 서버 주소는 QR에 담긴 노트북 IP와 포트 8000을 자동으로 사용하므로 휴대폰과 노트북이 같은 Wi-Fi 또는 핫스팟에 있어야 합니다. `.env`가 없으면 mock 모드로 동작합니다. 주소를 직접 지정하는 방법은 [SETUP](docs/SETUP.md)의 "앱이 서버를 쓰게 하기"를 참고하세요.
+
+### 5-5. 웹 시연 배포 (선택)
+
+앱 화면은 Vercel에 올리고, 노트북 서버는 Cloudflare Tunnel로 외부에서 접속할 수 있게 엽니다. 계정 없이 여는 터널은 실행할 때마다 주소가 바뀌므로 시연 직전에 다시 배포합니다.
+
+1. cloudflared를 설치합니다(처음 한 번).
+
+   ```powershell
+   winget install --id Cloudflare.cloudflared
+   ```
+
+2. 5-3의 서버를 실행한 상태에서 새 터미널에 터널을 엽니다.
+
+   ```powershell
+   cloudflared tunnel --url http://localhost:8000
+   ```
+
+3. 출력된 `https://<임의 이름>.trycloudflare.com` 주소를 `mobile/.env`에 넣습니다.
+
+   ```text
+   EXPO_PUBLIC_USE_SERVER=1
+   EXPO_PUBLIC_API_URL=https://<임의 이름>.trycloudflare.com
+   ```
+
+4. `mobile` 폴더에서 웹 빌드와 배포를 실행합니다.
+
+   ```powershell
+   npm run deploy
+   ```
+
+`npm run deploy`는 `expo export -p web`으로 `mobile/dist`를 만든 뒤 Vercel CLI로 올립니다. Vercel 로그인(`npx vercel login`)과 `safemate` 프로젝트 권한이 필요합니다. 배포 주소 `https://safemate-ten.vercel.app`은 다시 배포해도 바뀌지 않습니다. 시연이 끝날 때까지 서버와 터널 터미널을 닫지 않습니다.
 
 ## 6. 데이터 및 평가 결과
 
@@ -260,7 +300,7 @@ safemate/
 - OCR의 완전한 오인식은 정리 규칙으로 복구하기 어려워 사용자 확인·수정 단계를 제공합니다.
 - 검색 DB는 수동 갱신하며 외부 LLM에 의존합니다. 공식 문서 최신화 및 설명의 의미상 근거 검증을 추가할 필요가 있습니다.
 - 현재 Q6은 휴대전화 소액결제와 카드결제 피해를 함께 묻습니다. 향후 피해 유형별 안내를 세분화하고 실제 사용자 이해도 및 피해구제 효과를 평가할 예정입니다.
-- 서버는 노트북에서 동작하며 앱은 Expo Go 실행 단계입니다. 공개 서비스 배포 및 외부 데이터 검증은 향후 과제입니다.
+- 앱은 Expo Go 실행 단계입니다. 웹 시연 화면은 배포했으나 서버는 노트북에서 임시 터널로 연결하므로 시연 시간에만 동작합니다. 상시 서버 배포 및 외부 데이터 검증은 향후 과제입니다.
 
 SafeMate는 참고용 서비스이며 안전 판정을 보증하거나 실제 신고·지급정지를 대신 수행하지 않습니다.
 
