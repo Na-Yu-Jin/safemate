@@ -1,292 +1,280 @@
-# SafeMate · ALT팀
+# SafeMate | AI 기반 스미싱 탐지 및 피해 대응 서비스
 
-의심 문자를 넣으면 스미싱인지 판정하고, 근거와 피해 상황별 대응 방법을 알려 주는 앱입니다.
+> 문자 한 통, 의심될 땐 같이 확인해 드려요.
 
-- 앱: React Native + Expo → `mobile/`
-- 서버: FastAPI → `server/`
-- 설치·실행 방법: [docs/SETUP.md](docs/SETUP.md)
-- 디자인: [피그마 「SafeMate 앱 데모 화면」](https://www.figma.com/design/EiUrRaSCDDFdLzMsltMiqw)
+SafeMate는 의심 문자 또는 문자 캡처를 입력하면 스미싱 위험도를 판정하고, 공식 자료에 기반한 위험 이유와 피해 상황별 대응 절차를 제공하는 모바일 앱입니다.
 
-이 문서는 **GitHub로 같이 작업하는 방법과 팀 규칙**입니다. Git을 처음 써도 1번부터 순서대로 따라 하면 됩니다.
+**성신여자대학교 · 생성형 AI 프로젝트 · Team ALT**
 
----
+[설치 및 상세 실행 가이드](docs/SETUP.md) · [앱 디자인](https://www.figma.com/design/EiUrRaSCDDFdLzMsltMiqw) · [팀 협업 가이드](CONTRIBUTING.md)
 
-## 팀원과 브랜치
+## 1. 프로젝트 소개
 
-| 이름 | 브랜치 | 맡은 부분 |
+스미싱 문자는 택배, 금융거래, 공공기관 안내 등 일상적인 문자 형식을 모방합니다. 기존의 문자 판별, URL 검사, 악성 앱 점검은 확인 대상이 서로 달라 사용자가 위험 이유와 피해 후 대응 방법을 따로 알아봐야 하는 경우가 있습니다.
+
+SafeMate는 문자 확인부터 위험도 판정, 공식 근거 확인, 피해 상황별 조치 안내까지 연결합니다. 의심 문자를 직접 확인하는 사용자와 가족의 문자를 대신 확인하는 사용자를 주요 대상으로 합니다.
+
+## 2. 주요 기능
+
+| 기능 | 구현 내용 | 상태 |
 | --- | --- | --- |
-| 유진 | `yujin` | 앱(`mobile/`), 서버 뼈대·OCR (`server/main.py`, `ocr_engine.py`) |
-| 예원 | `yewon` | 공식 자료 데이터, RAG + LLM 설명 (`/explain`) |
-| 태경 | `taekyung` | 스미싱 판별 (`/detect`) |
-| 수빈 | `soobin` | 스미싱 판별 (`/detect`), 대응 절차 검수 (`data/procedures.json`) |
-| 채린 | `chaerin` | 스미싱 판별 (`/detect`), OCR 평가 (`eval/ocr_batch.py`) |
+| 문자 입력·OCR | 문자 직접 입력, 캡처에서 본문·발신번호 추출, 인식 결과 확인·수정 | 구현 |
+| 스미싱 탐지 | KLUE-RoBERTa 기반 분류 및 안전·주의·위험 3구간 판정 | 구현 |
+| 위험 이유 설명 | 공식 자료 검색과 Gemini를 통한 근거 기반 설명 및 원문 확인 | 구현 |
+| 맞춤형 피해 대응 | 피해 상황 6문항에 따라 공식 대응 절차와 긴급 연락처 제공 | 구현 |
 
-> 역할이 바뀌면 이 표를 고쳐 주세요.
+앱은 Expo Go에서 실행하는 프로토타입입니다. 실제 서버 연동 모드와 화면 확인을 위한 mock 모드를 구분합니다.
 
-```
-main         ← 데모용. 항상 "켜면 돌아가는" 상태로 유지
- ├─ yujin
- ├─ yewon
- ├─ taekyung     ← 각자 자기 브랜치에서만 작업
- ├─ soobin
- └─ chaerin
-```
+## 3. 사용 방법 및 데모
 
-**흐름:** 내 브랜치에서 작업 → GitHub에 올림(push) → 기능이 돌아가면 Pull Request(PR)로 main에 합침 → 데모는 main으로.
+1. 의심 문자를 붙여넣거나 캡처 이미지를 업로드합니다.
+2. 이미지 입력 시 OCR 결과를 확인하고 필요한 경우 수정합니다.
+3. 분석을 실행하여 위험 낮음·주의 필요·스미싱 의심 중 판정 결과를 확인합니다.
+4. 주의 또는 위험 판정 시 위험 이유와 공식 근거를 확인합니다.
+5. 링크 클릭, 앱 설치, 개인정보 입력, 금융정보 입력, 이체·출금 피해, 소액·카드결제 피해에 관한 6문항에 답합니다.
+6. '지금 할 일'과 '오늘 할 일', 공식 출처 및 필요한 신고·상담 연락처를 확인합니다.
 
----
+### 시연 영상
 
-## 1. 처음 한 번만
+<!-- 제출 전 실제 YouTube 영상 링크를 아래에 추가하세요. -->
+시연 영상 링크: 제출용 영상 URL 확인 후 추가 예정.
 
-### 1-1. GitHub 계정, 초대 수락
-1. https://github.com 에서 가입합니다 (학교 메일 아니어도 됨).
-2. 유진에게 **GitHub 아이디**를 알려 줍니다.
-3. 초대 메일이 오면 **Accept invitation**. 메일이 안 보이면 github.com 오른쪽 위 알림(🔔)에서도 수락할 수 있어요. 초대는 7일이 지나면 만료되니 그 전에 눌러 주세요.
+### 앱 화면
 
-### 1-2. Git 설치 (윈도우)
-1. https://git-scm.com/download/win 에서 받아 설치합니다. 대부분 기본값으로 '다음'을 누르면 되고, 두 화면만 바꿔 주세요.
-   - **Choosing the default editor used by Git** → `Use Visual Studio Code as Git's default editor`
-   - **Adjusting the name of the initial branch** → `Override the default branch name` 선택, `main`
-2. VS Code를 껐다 켜고, 터미널(PowerShell)에서 확인합니다.
-   ```powershell
-   git --version      # git version 2.xx 가 나오면 OK
-   ```
-> 맥이면 터미널에서 `git --version` 을 치면 설치 창이 뜹니다.
+<!-- 실제 앱 화면을 저장소에 올린 후 상대 경로 이미지 링크를 추가하세요. -->
+문자 입력 → 판정 결과 → 공식 근거 → 피해 상황 확인 → 맞춤형 대응 안내
 
-### 1-3. Git에 내 정보 알려 주기
-누가 고쳤는지 기록에 남기 위한 설정입니다. 한 번만 하면 됩니다.
-```powershell
-git config --global user.name "나유진"                    # 본인 이름
-git config --global user.email "github가입이메일@example.com"   # GitHub 가입 이메일
-git config --global pull.rebase false                    # pull 할 때 '합치기' 방식 사용 (아래 명령이 그대로 동작하게)
+## 4. 시스템 구조
+
+```mermaid
+flowchart LR
+    A["모바일 앱<br/>React Native + Expo"] -->|"HTTP"| B["FastAPI 서버"]
+    B --> O["/ocr<br/>EasyOCR + 정리 규칙"]
+    B --> D["/detect<br/>KLUE-RoBERTa"]
+    B --> E["/explain<br/>RAG + Gemini"]
+    B --> R["/respond<br/>규칙 기반 절차 선택"]
+    D --- M["M4b 모델"]
+    E --- V["Chroma 검색 DB"]
+    R --- J["공식 절차 JSON DB"]
 ```
 
-### 1-4. 저장소 내려받기 (clone)
-압축 풀던 곳과 같은 `C:\dev` 처럼 **짧고 OneDrive 밖인 경로**에 받습니다.
-```powershell
-cd C:\dev                     # 폴더가 없으면 파일 탐색기에서 C 드라이브에 dev 폴더를 먼저 만들기
+실제 요청 흐름: 이미지 입력 시 `/ocr` → `/detect` → 주의·위험 판정 시 `/explain` → 피해 상황 6문항 → `/respond` 및 상황을 반영한 `/explain`. 위험 낮음 판정은 결과 화면에서 종료합니다.
+
+| 구성 | 기술 | 선택 이유 |
+| --- | --- | --- |
+| 앱 | React Native, Expo | iPhone에서 프로토타입 실행 및 사용자 흐름 구현 |
+| 서버 | FastAPI, Python | Python 기반 OCR·분류·검색·대응 모듈 통합 |
+| OCR | EasyOCR, 자체 정리 규칙 | 한국어·영어 지원, 서버 로컬 이미지 처리 |
+| 탐지 | KLUE-RoBERTa (M4b) | 공통 평가 조건에서 평균 F1 및 미탐률을 고려해 선정 |
+| 위험 설명 | bge-m3, Chroma, Gemini | 공식 문서 검색 및 출처를 연결한 위험 설명 |
+| 피해 대응 | JSON, 규칙 기반 선택 | 근거 없는 대응 조치 생성을 줄이고 복합 피해에 일관된 안내 제공 |
+
+### 주요 API
+
+| API | 기능 |
+| --- | --- |
+| `POST /ocr` | 이미지에서 문자 본문·발신번호·인식 신뢰도 추출 |
+| `POST /detect` | 스미싱 점수 및 3구간 판정 |
+| `POST /explain` | 위험 이유 및 공식 근거 제공 |
+| `POST /respond` | 피해 상황에 맞는 조치·출처·연락처 반환 |
+| `GET /health` | 서버 상태와 실제 연결된 엔진 확인 |
+
+추가 API 및 요청·응답 명세는 [docs/SETUP.md](docs/SETUP.md)를 참고합니다. 실행 후 FastAPI의 `/docs`에서도 확인할 수 있습니다.
+
+### 공식 대응 절차 DB
+
+6개 질문에는 각각 `yes`, `no`, `unknown` 세 가지 답변이 있어 총 3⁶ = 729가지 답변 조합이 가능합니다. 모든 조합을 개별 문장으로 저장하지 않고 **16개 대응 절차(지금 할 일 9개, 오늘 할 일 7개)와 11개 공식 출처**를 조건에 따라 조합합니다.
+
+- 공통 절차와 피해 상황별 절차를 선택하고, 더 구체적인 조치가 필요한 경우 기존 안내를 대체합니다.
+- `unknown`은 예방적 대응을 위해 `yes`와 같은 절차를 선택하되 피해 상황 표시에 `?`를 붙입니다.
+- 절차 ID 기준 중복 제거 및 긴급도 정렬을 수행합니다.
+- 각 절차에 공식 출처와 원문 URL, 필요한 연락처를 연결합니다.
+- LLM이 대응 절차를 생성하지 않으며, 동일 답변에 동일한 절차를 반환하도록 설계했습니다.
+
+관련 코드: [`server/respond/`](server/respond/), [`response_procedures.json`](server/respond/data/response_procedures.json)
+
+## 5. 설치 및 실행
+
+상세 설치 절차 및 모델·RAG 설정은 **[docs/SETUP.md](docs/SETUP.md)**를 우선 참고하세요. 아래 명령은 기존 프로젝트 README의 Windows 기준 실행 방법을 정리한 것입니다.
+
+### 5-1. 사전 준비
+
+- Git 및 Git LFS
+- Python 가상환경, Node.js 및 npm (지원 버전은 SETUP 문서 참고)
+- Expo Go를 설치한 iPhone
+- RAG 실행에 필요한 Gemini API 키 및 모델·검색 DB 설정 (SETUP 문서 3-3, 3-4 참고)
+- 서버 PC와 휴대폰을 동일한 Wi-Fi 또는 핫스팟에 연결
+
+비공개 저장소인 경우 접근 권한이 필요합니다. API 키 및 실제 개인정보가 포함된 데이터는 저장소에 커밋하지 않습니다.
+
+### 5-2. 저장소 다운로드
+
+```bash
 git clone https://github.com/Na-Yu-Jin/safemate.git
 cd safemate
-```
-- 처음에 GitHub 로그인 창이 뜨면 **Sign in with your browser** → 브라우저에서 승인.
-- 그다음 VS Code에서 `파일 → 폴더 열기 → C:\dev\safemate`.
-
-### 1-5. 내 브랜치로 옮기기
-브랜치 5개는 이미 만들어져 있습니다. 내 이름 브랜치로 옮기기만 하면 됩니다.
-```powershell
-git switch yewon      # ← 본인 브랜치 이름
-git branch            # 별표(*)가 내 브랜치 옆에 있으면 OK
-```
-`invalid reference` 오류가 나면 `git fetch` 후 다시 해 보세요.
-
-### 1-6. 실행 환경 준비
-[docs/SETUP.md](docs/SETUP.md) 의 1~3번(`npm install`, 파이썬 가상환경)을 따라 합니다.
-
----
-
-## 2. 매일 작업하는 순서
-
-```powershell
-# ① 시작 전: 내 브랜치인지 확인 + 다른 사람이 main에 합친 최신 내용 받아오기
-git switch yewon
-git pull --no-edit origin main
-
-# ② VS Code에서 평소처럼 코드 작업
-
-# ③ 뭐가 바뀌었는지 확인
-git status
-
-# ④ 기록 남기기 (커밋)
-git add .
-git commit -m "feat: /explain 에 RAG 검색 연결"
-
-# ⑤ GitHub에 올리기
-git push
-```
-
-- **커밋은 작게, 자주.** 기능 하나·버그 하나 고칠 때마다 한 번.
-- **push는 하루 작업 끝나기 전 꼭 한 번.** 노트북이 고장 나도 GitHub에 남아 있어요.
-- ③ 목록에 `.env`, `node_modules`, `.venv`, `.db`, 모델 파일이 보이면 **add 하지 말고** 팀 채팅에 물어보세요. (5-3 참고)
-- ①에서 받아온 내용 중 `mobile/package.json` 이 바뀌었으면 `npm install`, `server/requirements*.txt` 가 바뀌었으면 `pip install -r requirements.txt` 를 다시 해 주세요.
-- 명령어 대신 VS Code 왼쪽 **소스 제어** 아이콘(가지 모양)에서 메시지 쓰고 ✓커밋 → **변경 내용 동기화** 버튼을 눌러도 ③~⑤와 같습니다.
-
----
-
-## 3. main에 합치기 (Pull Request)
-
-**언제?** 기능 하나가 "켜서 돌아가는" 상태가 됐을 때. 반쯤 된 코드는 내 브랜치에만 두세요.
-
-1. 내 브랜치에 main 최신 내용을 반영하고, 잘 돌아가는지 확인한 뒤 올립니다.
-   ```powershell
-   git pull --no-edit origin main
-   # 앱 켜 보기 / python -m pytest -q
-   git push
-   ```
-2. GitHub 저장소 페이지 → **Pull requests** 탭 → **New pull request**
-3. 위쪽을 **base: `main`** ← **compare: `내 브랜치`** 로 맞춥니다.
-4. **Create pull request** → 제목과 내용을 씁니다.
-   - 제목: `[예원] /explain RAG 연결`
-   - 내용 (복사해서 채우기):
-     ```
-     ## 한 일
-     -
-
-     ## 확인한 것
-     - [ ] main 최신 내용 반영함
-     - [ ] 앱이 켜지고 데모 흐름이 끝까지 됨
-     - [ ] python -m pytest -q 통과 (서버를 고쳤을 때)
-
-     ## 같이 봐야 할 것 (형식 변경, 새 패키지, 다른 사람 파일 수정 등)
-     -
-     ```
-5. 팀 채팅에 PR 링크를 올립니다.
-6. **다른 팀원 1명**이 PR의 **Files changed** 탭에서 훑어보고 **Review changes → Approve**.
-7. 확인받으면 **Merge pull request → Confirm merge**.
-8. ⚠️ 그다음 뜨는 **Delete branch 버튼은 누르지 마세요.** 개인 브랜치는 끝까지 씁니다. (실수로 눌렀으면 같은 자리의 **Restore branch**)
-9. 팀 채팅에 "main 합쳤어요" → 다른 팀원은 각자 `git pull --no-edit origin main`.
-
----
-
-## 4. 충돌(conflict)이 났을 때
-
-두 사람이 **같은 파일의 같은 줄**을 고치면 Git이 어느 쪽을 쓸지 몰라 멈춥니다. 고장 난 게 아니에요.
-
-```
-CONFLICT (content): Merge conflict in server/main.py
-```
-
-1. VS Code에서 그 파일을 열면 이렇게 보입니다.
-   ```
-   <<<<<<< HEAD
-   내가 쓴 코드
-   =======
-   main에 있던 코드
-   >>>>>>> ...
-   ```
-2. 그 위에 뜨는 버튼으로 고릅니다.
-   - **Accept Current Change**: 내 것만
-   - **Accept Incoming Change**: main 것만
-   - **Accept Both Changes**: 둘 다 (그다음 직접 다듬기)
-
-   어느 쪽이 맞는지 모르겠으면 그 부분을 고친 팀원에게 물어보세요.
-3. `<<<<<<<`, `=======`, `>>>>>>>` 줄이 다 없어졌는지 확인하고 저장.
-4. 마무리:
-   ```powershell
-   git add .
-   git commit -m "merge: main 반영 (충돌 해결)"
-   git push
-   ```
-- 무서우면 합치기 전 상태로 되돌리기: `git merge --abort`
-- PR 화면에 **This branch has conflicts** 가 뜨면 → 내 컴퓨터에서 `git pull --no-edit origin main` 하고 위 순서대로 해결해서 push. PR은 자동으로 갱신됩니다.
-
----
-
-## 5. 팀 규칙
-
-### 5-1. 브랜치
-- **main에 직접 push 금지.** main은 PR로만 바뀝니다.
-- **남의 브랜치에 push 금지.** 고쳐 주고 싶으면 말로 알려 주거나 내 브랜치에서 고쳐 PR.
-- 실험을 따로 하고 싶으면 내 이름을 앞에 붙여 새 브랜치: `git switch -c yewon-rag-test`
-
-### 5-2. 커밋 메시지
-`종류: 무엇을 했는지` — 한국어로 써도 됩니다.
-
-| 종류 | 언제 | 예 |
-| --- | --- | --- |
-| `feat` | 새 기능 | `feat: 결과 화면에 근거 보기 버튼 추가` |
-| `fix` | 버그 수정 | `fix: OCR이 링크 앞 점을 빠뜨리는 문제` |
-| `data` | 데이터, 절차 DB, 정답표 | `data: 카드 정지 절차 공식 출처 확인` |
-| `test` | 테스트, 평가 스크립트 | `test: /detect 정상 문자 케이스 추가` |
-| `docs` | 문서, README | `docs: 모델 가중치 받는 방법 추가` |
-| `refactor` | 동작은 같고 코드 정리 | `refactor: 판별 함수 파일 분리` |
-| `chore` | 설정, 패키지 | `chore: transformers 패키지 추가` |
-
-`수정`, `ㅇㅇ`, `asdf` 처럼 뭘 바꿨는지 모르는 메시지는 쓰지 않기.
-
-### 5-3. GitHub에 올리면 안 되는 것
-
-| 파일 | 이유 / 대신 |
-| --- | --- |
-| `.env`, API 키 (Google Vision, LLM API 등) | 남이 보면 도용·요금 청구. 키는 팀원에게 개인 메시지로 전달 |
-| `node_modules/`, `.venv/` | 용량만 크고 각자 install로 만들 수 있음 |
-| `server/data/collected.db` | 사용자 문자가 들어 있음 |
-| 모델 가중치 (`.pt`, `.bin`, `.safetensors`, 큰 `.pkl`) | GitHub는 100MB 넘는 파일을 거부함. 구글 드라이브나 Hugging Face에 올리고 **받는 방법을 README에** 적기 |
-| 이름·번호가 그대로 보이는 실제 문자·캡처 | 가린 뒤에만 올리기 |
-| 큰 원본 데이터셋 | 출처와 받는 방법만 적기 |
-
-- 대부분 `.gitignore` 에 등록돼 있어서 `git add .` 해도 안 올라갑니다. 새로운 종류의 파일이 생기면 `.gitignore` 에 한 줄 추가해 주세요.
-- **실수로 올렸으면 바로 팀 채팅에 알리기.** API 키라면 지워도 기록에 남기 때문에 **키를 폐기하고 새로 발급**해야 합니다. 파일은 `git rm --cached 파일경로` → 커밋 → push.
-
-### 5-4. 같이 고쳐야 하는 짝 파일
-한쪽만 고치면 앱과 서버가 서로 다른 말을 하게 됩니다.
-
-| 서버 | 앱 | 내용 |
-| --- | --- | --- |
-| `server/schemas.py` | `mobile/src/lib/types.ts` | 앱↔서버 데이터 형식 |
-| `server/data/procedures.json` | `mobile/src/lib/mock.ts` (STEPS) | 대응 절차 |
-| `server/privacy.py` | `mobile/src/lib/mask.ts` | 개인정보 가리기 규칙 |
-
-데이터 형식(`schemas.py`)을 바꾸는 PR은 제목에 `[형식 변경]` 을 붙이고 유진이 확인한 뒤 합칩니다.
-
-### 5-5. 충돌 줄이는 법
-- **내 코드는 내 파일에.** `server/main.py` 의 TODO 자리에는 함수 호출 한 줄만 넣고, 실제 코드는 새 파일에 씁니다.
-  예: 판별 → `server/detector.py`, RAG → `server/rag/`
-- 여러 명이 같이 쓰는 파일(`server/main.py`, `server/requirements*.txt`, `mobile/package.json`, `README.md`)은 **고치기 전에 팀 채팅에 한 줄** 남기기.
-- 패키지를 추가했으면 `requirements.txt` 에 넣고 PR 내용에 적어 주세요.
-- 작업 시작 전 `git pull --no-edit origin main` 을 습관처럼. 오래 안 받을수록 충돌이 커집니다.
-
----
-
-## 6. 데모 일정
-
-| 날짜 | 할 일 |
-| --- | --- |
-| __월 __일 | 각자 첫 PR (최소한으로 돌아가는 버전) |
-| __월 __일 | **기능 마감** — 이후 main에는 버그 수정만 |
-| __월 __일 | 리허설: main으로 처음부터 끝까지 데모 |
-| __월 __일 | 발표 |
-
-**main으로 데모 실행하기**
-```powershell
 git switch main
-git pull
+git lfs pull
+```
+
+Git LFS로 탐지 모델 가중치(약 442MB)를 받습니다. 서빙 체크포인트는 `model/best_model_seed42`입니다.
+
+### 5-3. 서버 실행 (Windows PowerShell)
+
+저장소 루트에서 다음 명령을 실행합니다.
+
+```powershell
+cd server
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements/all.txt
+uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+모델과 RAG의 세부 설정은 서버 실행 전에 [SETUP](docs/SETUP.md)의 해당 절을 따라 완료합니다. 가상환경이 이미 준비되어 있다면 재생성할 필요는 없습니다.
+
+서버 실행 후 PC 브라우저에서 다음 주소를 확인합니다.
+
+- `http://localhost:8000/health` — 연결 엔진 및 상태 확인
+- `http://localhost:8000/docs` — API 확인 및 입력 테스트
+
+최종 평가 환경에서는 `/health`에서 실제 탐지 모델 `m4b-klue-roberta-s42`, OCR 엔진 `easyocr`, 설명 엔진 `rag` 및 위험 구간 설정을 확인합니다. 모델·키·패키지 누락으로 예시 응답이 동작한다면 실제 모듈 평가로 간주하지 않습니다.
+
+### 5-4. 앱 실행 (새 터미널)
+
+저장소 루트에서 다음 명령을 실행합니다.
+
+```bash
 cd mobile
 npm install
 npx expo start -c
 ```
-(브랜치를 바꾸기 전에 내 작업은 커밋해 두세요.)
 
-**리허설에 성공한 시점 표시해 두기** — 발표 직전에 뭔가 깨져도 이 시점으로 돌아갈 수 있어요.
-```powershell
-git switch main
-git pull
-git tag demo-final
-git push origin demo-final
+Expo Go에서 QR 코드를 스캔하고, 앱의 서버 사용 설정에서 노트북의 내부 IP 주소와 포트 8000을 설정합니다. 정확한 설정 위치는 [SETUP](docs/SETUP.md)을 참고하세요. 휴대폰에서 `localhost`는 서버 PC가 아니라 휴대폰 자신을 가리키므로 PC의 내부 IP 주소를 사용합니다.
+
+## 6. 데이터 및 평가 결과
+
+### 학습·평가 데이터
+
+KOR-smishing 원본 17,604건을 대상으로 실제 문자와 거리가 있는 데이터, 불완전한 문장 및 중복 데이터를 제외했습니다. URL·전화번호를 치환하고 유사 문장 그룹 단위로 분할하여 동일 그룹이 학습·검증·평가에 걸쳐 포함되지 않도록 구성했습니다.
+
+| 구분 | 정상 | 스미싱 | 합계 |
+| --- | ---: | ---: | ---: |
+| Train | 2,757 | 2,078 | 4,835 |
+| Validation | 345 | 260 | 605 |
+| Test | 345 | 260 | 605 |
+| 전체 | 3,447 | 2,598 | 6,045 |
+
+유사 문장 그룹 3,973개. 모델 입력은 `text`, 정답은 `label`이며 기존 `split`을 유지합니다.
+
+### 탐지 성능
+
+공통 test 605건(정상 345건, 스미싱 260건), 이진 분류 임계값 0.5 기준입니다. M3는 단일 실행, M4와 M4b는 시드 42·43·44 평균입니다.
+
+| 모델 | F1 | 스미싱 재현율 | 정상 오탐률 |
+| --- | ---: | ---: | ---: |
+| M3 문자 TF-IDF + 로지스틱 회귀 | 0.9665 | 94.23% | 0.58% |
+| M4 KLUE-RoBERTa 기준선 | 0.9754 ± 0.0097 | 97.05% | 1.45% |
+| M4b 최종 모델 | 0.9826 ± 0.0051 | 97.56% | 0.77% |
+
+최종 모델은 미탐률 2.44%로 비교 모델 중 가장 낮았습니다. 다만 상위 모델 간 F1 차이는 시드별 변동 범위 내에 있습니다.
+
+보정 확률 3구간(0.05, 0.8)은 불확실한 문자를 주의로 안내합니다. 시드 42의 test 605건에서 안전 구간에 남은 스미싱은 8건에서 2건으로 줄었으며, 6건은 주의 구간으로 이동했습니다. 주의 문자를 정상·위험 이진 분류에서 정답 처리한 것은 아닙니다.
+
+### RAG 위험 설명
+
+같은 고정 사례 33개를 RAG와 Gemini 단독 방식에 각각 2회 적용(방식별 66회)했습니다.
+
+| 지표 | RAG | Gemini 단독 |
+| --- | ---: | ---: |
+| 응답 여부 정답률 | 90.9% | 90.9% |
+| 공식 출처 제시율 (이유가 있는 응답 54건 기준) | 100% | 0% |
+| 평균 응답 시간 | 8.2초 | 7.0초 |
+
+공식 출처 제시는 검색 자료를 제공하는 RAG 구조의 장점입니다. 출처 제시율이 의미상 근거 일치 정확도 100%를 뜻하지는 않습니다. 최종 서버 코드 기반 33개 사례 평가에서 Hit@5 1.000, Recall@5 0.745, MRR 0.813을 기록했습니다.
+
+### OCR 및 대응 절차 검증
+
+| 평가 대상 | 측정 조건 및 결과 |
+| --- | --- |
+| OCR 정리 규칙 | 보고서의 20장 비교 실험에서 다크 모드 화면 전체 CER 0.457 → 0.139, 라이트 0.261 → 0.134 |
+| 대응 규칙 | 팀 보고서 기준 729가지 답변 조합의 자동 검사 및 앱·서버 결과 일치 확인 |
+| 대응 적절성 | 팀 보고서 기준 DB 작성자와 별도 담당자가 작성한 정답표 71개 사례 통과 |
+| 앱 직접 확인 | 대표 피해 상황 약 10회 직접 입력하여 예상 안내 확인 |
+
+OCR 문자 인식 결과와 최종 탐지 판정 유지율은 별도 지표입니다. 대응 자동 검증은 규칙 구현과 결과 일관성을 평가한 것이며 실제 피해구제 효과나 사용자 이해도를 측정한 것은 아닙니다.
+
+### 평가 재현 안내
+
+공통 평가셋의 분할, 서빙 모델 체크포인트, 시드 및 임계값을 유지해야 합니다. 아래는 기존 README와 최종보고서에서 확인된 경로입니다.
+
+| 항목 | 파일 및 경로 |
+| --- | --- |
+| 모델 학습용 데이터 | `kor_smishing_model_ready.csv` (배포 위치 확인 필요) |
+| 학습 실험 | `notebooks/` |
+| 모델 체크포인트 | `model/best_model_seed42/` |
+| 전처리 검증 | `server/detect/eval/check_preprocess.py` |
+| 위험 구간 | `server/detect/hold_band.json` |
+| OCR 평가 | `server/ocr/eval/ocr_batch.py`, `server/ocr/eval/eval_pipeline.py` |
+| RAG 코드 | `server/rag/` |
+| 대응 평가 | `server/respond/eval/` |
+
+서버 의존성을 설치한 뒤 서버 폴더에서 기존 README에 안내된 자동 테스트를 실행합니다.
+
+```bash
+python -m pytest -q
 ```
-돌아갈 때: `git checkout demo-final` → 실행 → 끝나면 `git switch main`
+
+전처리 일치 여부를 확인하는 명령 (서버 폴더에서 실행; CSV 경로는 실제 파일 위치로 변경):
+
+```bash
+python detect/eval/check_preprocess.py <데이터.csv 경로>
+```
+
+<!-- 제출 전 각 평가 스크립트의 실제 실행 명령, 입력 파일 위치, RAG 검색 DB 준비 방법 및 출력 위치를 확인하여 추가하세요. -->
+모델 재학습·OCR·RAG·대응 평가의 세부 실행 명령과 평가 데이터 배포 위치는 제출 전 확인이 필요합니다. 서버 단위 테스트만으로 모든 보고서 수치를 재현할 수 있다는 의미는 아닙니다.
+
+## 7. 저장소 구조
+
+```text
+safemate/
+├── mobile/                    # React Native 앱
+├── server/
+│   ├── main.py                # API 진입점
+│   ├── schemas.py             # 요청·응답 형식
+│   ├── requirements/          # 의존성
+│   ├── ocr/                   # 이미지 문자 인식
+│   ├── detect/                # 탐지 모델 및 전처리
+│   ├── rag/                   # 검색·위험 설명
+│   ├── respond/               # 대응 절차 선택 및 DB
+│   └── common/                # 공통 처리 및 개인정보 가리기
+├── model/                     # 서빙 모델 체크포인트
+├── notebooks/                 # 학습 및 실험
+├── design/                    # 디자인 자료
+└── docs/                      # 상세 설치·실행 문서
+```
+
+## 8. 한계 및 향후 개선
+
+- 탐지 모델은 URL·전화번호를 마스킹하므로 주소 자체의 신뢰도를 판별하지 못합니다. 악성 URL·번호 목록 대조 기능은 향후 과제입니다.
+- OCR의 완전한 오인식은 정리 규칙으로 복구하기 어려워 사용자 확인·수정 단계를 제공합니다.
+- 검색 DB는 수동 갱신하며 외부 LLM에 의존합니다. 공식 문서 최신화 및 설명의 의미상 근거 검증을 추가할 필요가 있습니다.
+- 현재 Q6은 휴대전화 소액결제와 카드결제 피해를 함께 묻습니다. 향후 피해 유형별 안내를 세분화하고 실제 사용자 이해도 및 피해구제 효과를 평가할 예정입니다.
+- 서버는 노트북에서 동작하며 앱은 Expo Go 실행 단계입니다. 공개 서비스 배포 및 외부 데이터 검증은 향후 과제입니다.
+
+SafeMate는 참고용 서비스이며 안전 판정을 보증하거나 실제 신고·지급정지를 대신 수행하지 않습니다.
+
+## 9. Team ALT
+
+| 팀원 | 담당 |
+| --- | --- |
+| 이수빈 | 데이터 정제·그룹 단위 분할·고정 평가셋 구축, 공식 대응 절차 DB 설계, `/respond` 선택 로직 구현 및 검증 |
+| 나유진 | 앱·서버·OCR 구현, 모듈 통합, API 명세 및 자동 테스트 |
+| 김예원 | 공식 문서 검색 DB 구축, RAG·LLM 위험 설명, 설명 품질 평가 및 개선 |
+| 김채린 | 외부 데이터 검토, 외부 평가셋 구축, 모델 오류 분석, OCR 평가 |
+| 오태경 | 탐지 모델 비교·학습·선정, 힌트 제거 실험, 위험도 3구간 설계 |
+
+협업 및 PR 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
 
 ---
 
-## 7. 자주 쓰는 명령어
-
-| 하고 싶은 것 | 명령어 |
-| --- | --- |
-| 지금 어느 브랜치인지 | `git branch` |
-| 뭐가 바뀌었는지 | `git status` |
-| 최근 커밋 10개 | `git log --oneline -10` |
-| 파일 하나 고친 것 버리기 (마지막 커밋 상태로) | `git restore 파일경로` |
-| `git add` 취소 | `git restore --staged 파일경로` |
-| 방금 커밋 취소 (push 전, 코드는 그대로 남음) | `git reset --soft HEAD~1` |
-| 작업 중인 걸 잠깐 치워 두기 / 다시 꺼내기 | `git stash` / `git stash pop` |
-
-## 8. 안 될 때
-
-| 증상 | 해결 |
-| --- | --- |
-| `fatal: not a git repository` | safemate 폴더 안에서 실행하기 (`cd C:\dev\safemate`) |
-| push 할 때 `rejected ... fetch first` | GitHub에 내 컴퓨터에 없는 커밋이 있음 → `git pull` 후 다시 `git push` |
-| 브랜치 바꿀 때 `Please commit your changes or stash them` | 커밋하거나 `git stash` 후 다시 |
-| `Permission denied` / `403` | 초대 수락을 안 했거나 다른 계정으로 로그인됨 → 윈도우 **자격 증명 관리자 → Windows 자격 증명**에서 `git:https://github.com` 삭제 후 다시 push |
-| 커밋할 때 VS Code에 `COMMIT_EDITMSG` 탭이 열림 | 메시지를 첫 줄에 쓰고 저장한 뒤 탭 닫기 (`-m` 을 빼먹었을 때 생김) |
-| 검은 화면에 `~` 가 잔뜩 (vim) | `Esc` → `:wq` → `Enter` |
-| PR에 **This branch has conflicts** | 4번 참고 |
+**제출 버전:** 최종 시연에 사용한 `main` 커밋 또는 태그를 확인 후 기록합니다.
