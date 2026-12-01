@@ -3,12 +3,13 @@
 import { useFocusEffect } from "expo-router";
 import { Check, ChevronDown, ChevronUp, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Logo } from "@/components/logo";
 import { BackBar, Divider, Note, Screen, TintTop, lined, t } from "@/components/ui";
 import { APP_VERSION, USE_SERVER, api } from "@/lib/api";
 import DB from "@/lib/response_procedures.json";
 import { maskText } from "@/lib/mask";
+import { confirmDialog } from "@/lib/dialog";
 import { clearHistory, loadHistory } from "@/lib/storage";
 import { useFlow } from "@/lib/store";
 import { C } from "@/lib/theme";
@@ -29,18 +30,17 @@ export default function SettingsScreen() {
 
   function toggle(on: boolean) {
     if (!on) { setConsent(false); return; }
-    Alert.alert(
+    confirmDialog(
       "서비스 개선에 참여할까요?",
       "앞으로 확인하는 문자를 개인정보를 가린 뒤 개발팀 서버에 저장해 판정 모델을 개선하는 데 써요. 언제든 끌 수 있어요.",
-      [{ text: "취소", style: "cancel" }, { text: "참여하기", onPress: () => setConsent(true) }],
+      "참여하기",
+      () => setConsent(true),
     );
   }
 
   function clearAll() {
-    Alert.alert("기록을 모두 지울까요?", "이 휴대폰에 저장된 확인 기록이 모두 지워져요.", [
-      { text: "취소", style: "cancel" },
-      { text: "모두 지우기", style: "destructive", onPress: async () => { await clearHistory(); setCount(0); } },
-    ]);
+    confirmDialog("기록을 모두 지울까요?", "이 휴대폰에 저장된 확인 기록이 모두 지워져요.", "모두 지우기",
+      async () => { await clearHistory(); setCount(0); }, true);
   }
 
   return (

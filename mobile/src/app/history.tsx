@@ -2,8 +2,9 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { ChevronRight, Clock, Lock } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Button, Chip, Screen, TitleBar } from "@/components/ui";
+import { confirmDialog } from "@/lib/dialog";
 import { clearHistory, loadHistory, type HistoryRecord } from "@/lib/storage";
 import { useFlow } from "@/lib/store";
 import { C, type Tone } from "@/lib/theme";
@@ -42,10 +43,8 @@ export default function HistoryScreen() {
   }
 
   function clearAll() {
-    Alert.alert("기록을 모두 지울까요?", "이 휴대폰에 저장된 확인 기록이 모두 지워져요.", [
-      { text: "취소", style: "cancel" },
-      { text: "모두 지우기", style: "destructive", onPress: async () => { await clearHistory(); setList([]); } },
-    ]);
+    confirmDialog("기록을 모두 지울까요?", "이 휴대폰에 저장된 확인 기록이 모두 지워져요.", "모두 지우기",
+      async () => { await clearHistory(); setList([]); }, true);
   }
 
   const empty = list !== null && list.length === 0;

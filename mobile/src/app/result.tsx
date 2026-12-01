@@ -4,9 +4,10 @@ import { Redirect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Check } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { BackBar, Banner, Button, Divider, NoEvidence, Note, NumberedItem, Screen, SourceList, VerdictHero, t } from "@/components/ui";
 import { APP_VERSION, api } from "@/lib/api";
+import { confirmDialog, notify } from "@/lib/dialog";
 import { maskText, senderType } from "@/lib/mask";
 import { deleteRecord, loadHistory, patchRecord } from "@/lib/storage";
 import { useFlow } from "@/lib/store";
@@ -47,7 +48,7 @@ export default function ResultScreen() {
       update({ respond, userStatus, explainStatus: undefined });
       router.push("/guide");
     } catch {
-      Alert.alert("대응 방법을 불러오지 못했어요", "다시 시도해 주세요.");
+      notify("대응 방법을 불러오지 못했어요", "다시 시도해 주세요.");
     } finally {
       setBusy(false);
     }
@@ -79,17 +80,11 @@ export default function ResultScreen() {
   }
 
   function removeRecord() {
-    Alert.alert("이 기록을 지울까요?", "지운 기록은 되돌릴 수 없어요.", [
-      { text: "취소", style: "cancel" },
-      {
-        text: "지우기", style: "destructive",
-        onPress: async () => {
-          if (flow.recordId) await deleteRecord(flow.recordId).catch(() => {});
-          reset();
-          router.back();
-        },
-      },
-    ]);
+    confirmDialog("이 기록을 지울까요?", "지운 기록은 되돌릴 수 없어요.", "지우기", async () => {
+      if (flow.recordId) await deleteRecord(flow.recordId).catch(() => {});
+      reset();
+      router.back();
+    }, true);
   }
 
   const goBack = () => (flow.fromHistory ? router.back() : router.replace("/"));
